@@ -1,9 +1,4 @@
-package com.stupid.chlorodachi.ui
-
-data class DashboardUiState(
-    val isLoading: Boolean = true,
-    val zones: List<ZoneUiModel> = emptyList()
-)
+package com.stupid.chlorodachi.ui.zone
 
 enum class SoilStatus { DRY, MOIST, WET, UNKNOWN }
 

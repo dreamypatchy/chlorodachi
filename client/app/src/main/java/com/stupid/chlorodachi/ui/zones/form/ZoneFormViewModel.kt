@@ -1,4 +1,4 @@
-package com.stupid.chlorodachi.ui
+package com.stupid.chlorodachi.ui.zones.form
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,8 +24,6 @@ open class ZoneFormViewModel : ViewModel() {
     fun onValidHumidityChange(value: ClosedFloatingPointRange<Double>) = _uiState.update { it.copy(validHumidity = value) }
     fun onValidMoistureChange(value: ClosedFloatingPointRange<Double>) = _uiState.update { it.copy(validMoisture = value) }
 }
-
-class ZoneAddViewModel : ZoneFormViewModel()
 
 class ZoneEditViewModel : ZoneFormViewModel() {
     private val _editingZoneId = MutableStateFlow<String?>(null)

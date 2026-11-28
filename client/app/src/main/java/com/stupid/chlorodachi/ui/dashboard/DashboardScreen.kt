@@ -1,4 +1,4 @@
-package com.stupid.chlorodachi.ui
+package com.stupid.chlorodachi.ui.dashboard
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,13 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -26,10 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,7 +30,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.model.Zone
+import com.stupid.chlorodachi.ui.components.ScreenTopBar
+import com.stupid.chlorodachi.ui.components.SectionHeader
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
+import com.stupid.chlorodachi.ui.zone.ZoneCard
+import com.stupid.chlorodachi.ui.zone.ZoneTile
+import com.stupid.chlorodachi.ui.zone.ZoneUiModel
+import com.stupid.chlorodachi.ui.zone.toUiModel
 
 @Composable
 fun DashboardRoute(
@@ -55,7 +53,6 @@ fun DashboardRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
