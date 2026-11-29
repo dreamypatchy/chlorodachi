@@ -2,6 +2,8 @@ package com.stupid.chlorodachi.data
 
 import com.stupid.chlorodachi.model.ActionType
 import com.stupid.chlorodachi.model.ActuatorConfig
+import com.stupid.chlorodachi.model.Automation
+import com.stupid.chlorodachi.model.AutomationBlockReason
 import com.stupid.chlorodachi.model.Device
 import com.stupid.chlorodachi.model.DeviceRole
 import com.stupid.chlorodachi.model.Metric
@@ -133,6 +135,9 @@ class Datasource {
     private fun devicesOf(vararg serials: String): List<Device> =
         serials.map { serial -> demoDevices.first { it.serialNumber == serial } }
 
+    private fun device(serial: String): Device =
+        demoDevices.first { it.serialNumber == serial }
+
     fun loadDemoZones(): List<Zone> {
         return listOf(
             Zone(
@@ -154,6 +159,19 @@ class Datasource {
                         humidity = 40.0..80.0,
                         moisture = 25.0..80.0,
                         illuminance = 4000.0..60000.0
+                    ),
+                    automation = listOf(
+                        Automation(
+                            name = "Поддержание влаги почвы",
+                            enabled = true,
+                            metric = Metric.MOISTURE,
+                            triggerSensor = device("92fa0d6"),
+                            actuator = device("cdb9564"),
+                            triggerValue = 25.0,
+                            targetValue = 50.0,
+                            lastRun = null,
+                            blockedReason = AutomationBlockReason.NO_WATER
+                        )
                     )
                 )
             ),
@@ -176,6 +194,28 @@ class Datasource {
                         humidity = 30.0..70.0,
                         moisture = 20.0..65.0,
                         illuminance = 3500.0..130000.0
+                    ),
+                    automation = listOf(
+                        Automation(
+                            name = "Поддержание влаги почвы",
+                            enabled = true,
+                            metric = Metric.MOISTURE,
+                            triggerSensor = device("a03e6b9"),
+                            actuator = device("165c715"),
+                            triggerValue = 20.0,
+                            targetValue = 50.0,
+                            lastRun = demoUpdate - 60 // 1 min ago
+                        ),
+                        Automation(
+                            name = "Поддержание температуры воздуха",
+                            enabled = true,
+                            metric = Metric.TEMPERATURE,
+                            triggerSensor = device("6dc7250"),
+                            actuator = device("584640d"),
+                            triggerValue = 10.0,
+                            targetValue = 13.0,
+                            lastRun = demoUpdate - 2 * 3_600 // 2 h ago
+                        )
                     )
                 )
             ),
@@ -286,6 +326,18 @@ class Datasource {
                         humidity = 30.0..80.0,
                         moisture = 22.0..65.0,
                         illuminance = 4200.0..120000.0
+                    ),
+                    automation = listOf(
+                        Automation(
+                            name = "Освещение",
+                            enabled = true,
+                            metric = Metric.ILLUMINANCE,
+                            triggerSensor = device("c94f0d3"),
+                            actuator = device("dce201b"),
+                            triggerValue = 4_200.0,
+                            targetValue = 0.8,
+                            lastRun = demoUpdate - 4 * 3_600 // 4 h ago
+                        )
                     )
                 )
             )
@@ -293,4 +345,7 @@ class Datasource {
     }
 
     fun loadDemoDevices(): List<Device> = demoDevices
+
+    fun loadDemoAutomations(): List<Automation> =
+        loadDemoZones().flatMap { it.zoneInformation?.automation.orEmpty() }
 }

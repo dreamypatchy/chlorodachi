@@ -25,11 +25,14 @@ class DevicesViewModel(
 
     private fun loadDevices() {
         viewModelScope.launch {
-            val uiModels = withContext(Dispatchers.Default) {
+            val (devices, automations) = withContext(Dispatchers.Default) {
                 val zones = datasource.loadDemoZones()
-                datasource.loadDemoDevices().toUiModels(zones)
+                datasource.loadDemoDevices().toUiModels(zones) to
+                        datasource.loadDemoAutomations().toUiModels(zones)
             }
-            _uiState.update { it.copy(isLoading = false, devices = uiModels) }
+            _uiState.update {
+                it.copy(isLoading = false, devices = devices, automations = automations)
+            }
         }
     }
 

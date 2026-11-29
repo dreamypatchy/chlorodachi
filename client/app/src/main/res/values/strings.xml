@@ -43,4 +43,7 @@
     <string name="device_activated_false">Не активировано</string>
     <string name="device_sensor_with_last_update_info">%1$s | %2$s</string>
     <string name="device_actuator_with_level_info">Включено | %1$d%%</string>
+    <string name="automation_last_run">Последний запуск: %1$s</string>
+    <string name="automation_cant_run">Не может быть запущено: %1$s</string>
+    <string name="automation_blocked_no_water">Нет воды</string>
 </resources>

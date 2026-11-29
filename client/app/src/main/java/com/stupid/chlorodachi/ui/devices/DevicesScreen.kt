@@ -93,6 +93,7 @@ fun DevicesScreen(
             } else {
                 DevicesContents(
                     devices = uiState.devices,
+                    automations = uiState.automations,
                     onSeeAllClick = onSeeAllClick,
                     modifier = Modifier
                         .padding(innerPadding)
@@ -106,6 +107,7 @@ fun DevicesScreen(
 @Composable
 fun DevicesContents(
     devices: List<DeviceUiModel>,
+    automations: List<AutomationUiModel>,
     onSeeAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -120,7 +122,28 @@ fun DevicesContents(
                 items = devices,
                 modifier = Modifier
             ) { device, shape ->
-                DeviceListItem(device = device, shape = shape, onClick = { /* open details */ })
+                DeviceListItem(
+                    device = device,
+                    shape = shape,
+                    onClick = {}
+                )
+            }
+        }
+        item {
+            AutomationHeader(
+                onSeeAllClick = onSeeAllClick
+            )
+        }
+        item {
+            SegmentedListCarousel(
+                items = automations,
+                modifier = Modifier
+            ) { automation, shape ->
+                AutomationListItem(
+                    automation = automation,
+                    shape = shape,
+                    onClick = {}
+                )
             }
         }
     }
@@ -139,10 +162,22 @@ fun DevicesHeader(
 }
 
 @Composable
+fun AutomationHeader(
+    onSeeAllClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SectionHeader(
+        title = stringResource(R.string.devices_screen_automation_section_title),
+        onSeeAllClick = onSeeAllClick,
+        modifier = modifier.padding(horizontal = 8.dp)
+    )
+}
+
+@Composable
 fun <T> SegmentedListCarousel(
     items: List<T>,
     modifier: Modifier = Modifier,
-    segmentSize: Int = 4,
+    segmentSize: Int = 3,
     rowHeight: Dp = 80.dp,
     itemSpacing: Dp = 2.dp,
     pageSpacing: Dp = 16.dp,
@@ -185,7 +220,7 @@ fun <T> SegmentedListCarousel(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
 
         PageIndicator(
             pageCount = segments.size,
@@ -232,7 +267,8 @@ fun DevicesScreenPreview() {
         DevicesScreen(
             uiState = DevicesUiState(
                 isLoading = false,
-                devices = Datasource().loadDemoDevices().toUiModels(Datasource().loadDemoZones())
+                devices = Datasource().loadDemoDevices().toUiModels(Datasource().loadDemoZones()),
+                automations = Datasource().loadDemoAutomations().toUiModels(Datasource().loadDemoZones())
             ),
             onSeeAllClick = {},
             onNotificationsClick = {},
