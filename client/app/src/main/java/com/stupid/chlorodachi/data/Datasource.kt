@@ -1,13 +1,140 @@
 package com.stupid.chlorodachi.data
 
+import com.stupid.chlorodachi.model.ActionType
+import com.stupid.chlorodachi.model.ActuatorConfig
 import com.stupid.chlorodachi.model.Device
+import com.stupid.chlorodachi.model.DeviceRole
+import com.stupid.chlorodachi.model.Metric
+import com.stupid.chlorodachi.model.SensorConfig
 import com.stupid.chlorodachi.model.Zone
 import com.stupid.chlorodachi.model.ZoneInformation
 import com.stupid.chlorodachi.model.ZoneRange
 
-class Datasource() {
+class Datasource {
+
+    private val demoUpdate = 1795883827
+
+    private fun sensor(serial: String, metric: Metric, value: Double): Device {
+        val (type, name) = when (metric) {
+            Metric.TEMPERATURE -> "temperature" to "Датчик температуры"
+            Metric.HUMIDITY -> "humidity" to "Датчик влажности воздуха"
+            Metric.MOISTURE -> "moisture" to "Датчик влажности почвы"
+            Metric.ILLUMINANCE -> "illuminance" to "Датчик света"
+        }
+        return Device(
+            serialNumber = serial,
+            deviceType = type,
+            name = name,
+            deviceRole = DeviceRole.SENSOR,
+            activated = true,
+            activationDate = demoUpdate - 86_400 * 30,
+            sensorConfig = SensorConfig(
+                metric = metric,
+                lastValue = value,
+                lastUpdate = demoUpdate
+            )
+        )
+    }
+
+    private val demoDevices: List<Device> = listOf(
+        // ---- Клубника (zone 1) ----
+        sensor("1a", Metric.TEMPERATURE, 5.0),
+        sensor("e41b7c3", Metric.HUMIDITY, 50.0),
+        sensor("92fa0d6", Metric.MOISTURE, 25.0),
+        sensor("3c5d8e1", Metric.ILLUMINANCE, 10000.0),
+        Device(
+            serialNumber = "cdb9564",
+            deviceType = "irrigation",
+            name = "Система полива",
+            deviceRole = DeviceRole.ACTUATOR,
+            activated = true,
+            activationDate = 1795880219,
+            actuatorConfig = ActuatorConfig(
+                actionType = ActionType.SWITCH,
+                enabled = false
+            )
+        ),
+
+        // ---- Помидоры (zone 2) ----
+        sensor("bf8d798", Metric.HUMIDITY, 55.0),
+        sensor("6dc7250", Metric.TEMPERATURE, 13.0),
+        sensor("a03e6b9", Metric.MOISTURE, 50.0),
+        sensor("7f21c48", Metric.ILLUMINANCE, 10000.0),
+        Device(
+            serialNumber = "165c715",
+            deviceType = "irrigation",
+            name = "Система полива",
+            deviceRole = DeviceRole.ACTUATOR,
+            activated = true,
+            activationDate = 1795883827,
+            actuatorConfig = ActuatorConfig(
+                actionType = ActionType.SWITCH,
+                enabled = true
+            )
+        ),
+        Device(
+            serialNumber = "584640d",
+            deviceType = "thermostat",
+            name = "Термостат",
+            deviceRole = DeviceRole.ACTUATOR,
+            activated = true,
+            activationDate = 1795876619,
+            actuatorConfig = ActuatorConfig(
+                actionType = ActionType.LEVEL,
+                enabled = true,
+                level = 13.0
+            )
+        ),
+
+        // ---- Огурцы (zone 3) ----
+        sensor("dab8d80", Metric.ILLUMINANCE, 10000.0),
+        sensor("51c9e07", Metric.TEMPERATURE, 7.0),
+        sensor("c8a4f32", Metric.HUMIDITY, 65.0),
+        sensor("0d96b5a", Metric.MOISTURE, 65.0),
+
+        // ---- Картофель (zone 4) ----
+        sensor("b7e2491", Metric.TEMPERATURE, 5.0),
+        sensor("28d0fa6", Metric.HUMIDITY, 55.0),
+        sensor("f3a85c0", Metric.MOISTURE, 30.0),
+        sensor("64b1d9e", Metric.ILLUMINANCE, 10000.0),
+
+        // ---- Дыни (zone 5) ----
+        sensor("9ae6073", Metric.TEMPERATURE, 16.0),
+        sensor("1c4f8b5", Metric.HUMIDITY, 55.0),
+        sensor("d52e7a8", Metric.MOISTURE, 55.0),
+        sensor("47a9c1f", Metric.ILLUMINANCE, 10000.0),
+
+        // ---- Базилик (zone 6) ----
+        sensor("e08b3d4", Metric.TEMPERATURE, 19.0),
+        sensor("5f7a216", Metric.HUMIDITY, 55.0),
+        sensor("8c13e9b", Metric.MOISTURE, 55.0),
+        sensor("a6d4f70", Metric.ILLUMINANCE, 10000.0),
+
+        // ---- Арбузы (zone 7) ----
+        sensor("3b95c2e", Metric.TEMPERATURE, 19.0),
+        sensor("f1d8604", Metric.HUMIDITY, 55.0),
+        sensor("7e2a4b9", Metric.MOISTURE, 55.0),
+        sensor("c94f0d3", Metric.ILLUMINANCE, 10000.0),
+        Device(
+            serialNumber = "dce201b",
+            deviceType = "lamp",
+            name = "Лампа",
+            deviceRole = DeviceRole.ACTUATOR,
+            activated = true,
+            activationDate = 1795869419,
+            actuatorConfig = ActuatorConfig(
+                actionType = ActionType.LEVEL,
+                enabled = true,
+                level = 0.8
+            )
+        ),
+    )
+
+    private fun devicesOf(vararg serials: String): List<Device> =
+        serials.map { serial -> demoDevices.first { it.serialNumber == serial } }
+
     fun loadDemoZones(): List<Zone> {
-        return listOf<Zone>(
+        return listOf(
             Zone(
                 id = "1_f9f354faa93872",
                 name = "Клубника",
@@ -15,14 +142,7 @@ class Datasource() {
                 y = 1.0,
                 w = 1.0,
                 h = 2.0,
-                devices = listOf<Device>(
-                    Device(
-                        serialNumber = "1a"
-                    ),
-                    Device(
-                        serialNumber = "1b"
-                    )
-                ),
+                devices = devicesOf("1a", "e41b7c3", "92fa0d6", "3c5d8e1", "cdb9564"),
                 zoneInformation = ZoneInformation(
                     plant = "fragaria x ananassa",
                     temperature = 5.0,
@@ -44,25 +164,7 @@ class Datasource() {
                 y = 1.0,
                 w = 2.0,
                 h = 2.0,
-                devices = listOf<Device>(
-                    Device(
-                        serialNumber = "2a",
-                        name = "Датчик влаги",
-                        deviceType = "sensor"
-                    ),
-                    Device(
-                        serialNumber = "2b",
-                        name = "Датчик температуры",
-                        deviceType = "sensor"
-                    ),
-                    Device(
-                        serialNumber = "2c",
-                        name = "Система полива",
-                        deviceType = "actuator",
-                        activated = true,
-                        lastRun = 1795431167
-                    )
-                ),
+                devices = devicesOf("bf8d798", "6dc7250", "a03e6b9", "7f21c48", "165c715", "584640d"),
                 zoneInformation = ZoneInformation(
                     plant = "tomato master no. 2 f1",
                     temperature = 13.0,
@@ -84,13 +186,7 @@ class Datasource() {
                 y = 1.0,
                 w = 2.0,
                 h = 1.0,
-                devices = listOf<Device>(
-                    Device(
-                        serialNumber = "3a",
-                        name = "Датчик света",
-                        deviceType = "sensor"
-                    )
-                ),
+                devices = devicesOf("dab8d80", "51c9e07", "c8a4f32", "0d96b5a"),
                 zoneInformation = ZoneInformation(
                     plant = "cucumber bon odori f1",
                     temperature = 7.0,
@@ -112,7 +208,7 @@ class Datasource() {
                 y = 2.0,
                 w = 2.0,
                 h = 1.0,
-                devices = listOf<Device>(),
+                devices = devicesOf("b7e2491", "28d0fa6", "f3a85c0", "64b1d9e"),
                 zoneInformation = ZoneInformation(
                     plant = "solanum tuberosum",
                     temperature = 5.0,
@@ -134,7 +230,7 @@ class Datasource() {
                 y = 3.0,
                 w = 1.0,
                 h = 1.0,
-                devices = listOf<Device>(),
+                devices = devicesOf("9ae6073", "1c4f8b5", "d52e7a8", "47a9c1f"),
                 zoneInformation = ZoneInformation(
                     plant = "galia melon fandango f1 (trf11)",
                     temperature = 16.0,
@@ -156,7 +252,7 @@ class Datasource() {
                 y = 3.0,
                 w = 3.0,
                 h = 1.0,
-                devices = listOf<Device>(),
+                devices = devicesOf("e08b3d4", "5f7a216", "8c13e9b", "a6d4f70"),
                 zoneInformation = ZoneInformation(
                     plant = "ocimum basilicum",
                     temperature = 19.0,
@@ -178,7 +274,7 @@ class Datasource() {
                 y = 3.0,
                 w = 1.0,
                 h = 1.0,
-                devices = listOf<Device>(),
+                devices = devicesOf("3b95c2e", "f1d8604", "7e2a4b9", "c94f0d3", "dce201b"),
                 zoneInformation = ZoneInformation(
                     plant = "water melon amphion f1",
                     temperature = 19.0,
@@ -195,4 +291,6 @@ class Datasource() {
             )
         )
     }
+
+    fun loadDemoDevices(): List<Device> = demoDevices
 }

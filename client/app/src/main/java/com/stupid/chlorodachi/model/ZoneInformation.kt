@@ -6,5 +6,6 @@ data class ZoneInformation(
     val humidity: Double? = null,
     val moisture: Double? = null,
     val illuminance: Double? = null,
-    val ranges: ZoneRange? = null
+    val ranges: ZoneRange? = null,
+    val automation: List<Automation>? = null
 )

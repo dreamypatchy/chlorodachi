@@ -35,4 +35,12 @@
     <string name="zones_screen_zone_dialog_valid_moisture">Допустимая влажность почвы</string>
     <string name="zones_screen_zone_dialog_add">Добавить</string>
     <string name="zones_screen_zone_dialog_save">Сохранить</string>
+    <string name="devices_screen_title">Устройства</string>
+    <string name="devices_screen_devices_section_title">Устройства</string>
+    <string name="devices_screen_automation_section_title">Автоматизация</string>
+    <string name="device_enabled_true">Включено</string>
+    <string name="device_enabled_false">Выключено</string>
+    <string name="device_activated_false">Не активировано</string>
+    <string name="device_sensor_with_last_update_info">%1$s | %2$s</string>
+    <string name="device_actuator_with_level_info">Включено | %1$d%%</string>
 </resources>
