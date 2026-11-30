@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,12 +23,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
@@ -36,6 +43,11 @@ import com.stupid.chlorodachi.ui.components.ScreenTopBar
 import com.stupid.chlorodachi.ui.components.SectionHeader
 import com.stupid.chlorodachi.ui.device.leadingIcon
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
+import com.stupid.chlorodachi.ui.theme.LocalGraphColors
+import ir.ehsannarmani.compose_charts.models.HorizontalIndicatorProperties
+import ir.ehsannarmani.compose_charts.models.LabelHelperProperties
+import ir.ehsannarmani.compose_charts.LineChart
+import ir.ehsannarmani.compose_charts.models.Line
 
 @Composable
 fun HistoryRoute(
@@ -101,12 +113,52 @@ fun HistoryContents(
     onGraphsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val humidityColor = LocalGraphColors.current.humidity
+    val chartTextStyle = MaterialTheme.typography.labelSmall.copy(
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    val humidityLine = remember(humidityColor) {
+        listOf(
+            Line(
+                label = "humidity",
+                values = listOf(28.0, 41.0, 5.0, 10.0, 35.0),
+                color = SolidColor(humidityColor)
+            )
+        )
+    }
+
     LazyColumn(modifier = modifier.padding(horizontal = 8.dp)) {
         item {
             GraphsHeader(onSeeAllClick = onGraphsClick)
         }
         item {
+            Text(
+                "makes no sense!!",
+                fontSize = 24.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            LineChart(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(240.dp),
+                data = humidityLine,
+                indicatorProperties = HorizontalIndicatorProperties(
+                    textStyle = chartTextStyle
+                ),
+                labelHelperProperties = LabelHelperProperties(
+                    textStyle = chartTextStyle
+                )
+            )
+        }
+        item {
             EventsHeader()
+            Text(
+                "not logged yet!!",
+                fontSize = 24.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         itemsIndexed(
             items = events,
