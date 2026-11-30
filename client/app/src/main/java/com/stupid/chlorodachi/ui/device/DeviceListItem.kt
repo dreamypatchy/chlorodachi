@@ -1,4 +1,4 @@
-package com.stupid.chlorodachi.ui.devices
+package com.stupid.chlorodachi.ui.device
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -111,6 +111,8 @@ private fun DeviceUiModel.supportingText(): String {
 
     return when {
         enabled != true -> stringResource(R.string.device_enabled_false)
+        deviceType == "thermostat" && level != null ->
+            stringResource(R.string.device_actuator_with_temperature, level.toInt())
         level != null && level > 0.0 -> stringResource(R.string.device_actuator_with_level_info, (level * 100).toInt())
         else -> stringResource(R.string.device_enabled_true)
     }

@@ -1,4 +1,4 @@
-package com.stupid.chlorodachi.ui.devices
+package com.stupid.chlorodachi.ui.device
 
 data class DeviceUiModel(
     val serialNumber: String,

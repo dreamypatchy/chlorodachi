@@ -1,4 +1,4 @@
-package com.stupid.chlorodachi.ui.devices
+package com.stupid.chlorodachi.ui.device
 
 import com.stupid.chlorodachi.model.Device
 import com.stupid.chlorodachi.model.Zone

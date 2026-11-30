@@ -44,7 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.model.Zone
-import com.stupid.chlorodachi.ui.components.ScreenTopBar
+import com.stupid.chlorodachi.ui.components.ScreenBackTopBar
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 import com.stupid.chlorodachi.ui.zone.ZoneCard
 import com.stupid.chlorodachi.ui.zone.ZoneUiModel
@@ -73,6 +73,7 @@ private fun ZoneFormViewModel.actions() = ZoneFormActions(
 
 @Composable
 fun ZonesRoute(
+    onBackClick: () -> Unit,
     viewModel: ZonesViewModel = viewModel(factory = ZonesViewModel.Factory),
     addViewModel: ZoneFormViewModel = viewModel(),
     editViewModel: ZoneEditViewModel = viewModel(),
@@ -92,8 +93,7 @@ fun ZonesRoute(
         editUiState = editUiState,
         editActions = editActions,
         editingZoneId = editingZoneId,
-        onNotificationsClick = {},
-        onSettingsClick = {},
+        onBackClick = onBackClick,
         onAddConfirm = {},
         onZoneClick = { zoneId ->
             viewModel.formStateFor(zoneId)?.let { editViewModel.start(zoneId, it) }
@@ -112,8 +112,7 @@ fun ZonesScreen(
     editUiState: ZoneFormUiState,
     editActions: ZoneFormActions,
     editingZoneId: String?,
-    onNotificationsClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    onBackClick: () -> Unit,
     onAddConfirm: () -> Unit,
     onZoneClick: (String) -> Unit,
     onEditDismiss: () -> Unit,
@@ -129,10 +128,9 @@ fun ZonesScreen(
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                ScreenTopBar(
+                ScreenBackTopBar(
                     title = stringResource(R.string.zones_screen_title),
-                    onNotificationsClick = onNotificationsClick,
-                    onSettingsClick = onSettingsClick,
+                    onBackClick = onBackClick,
                     scrollBehavior = scrollBehavior
                 )
             },
@@ -260,8 +258,7 @@ fun ZonesScreenPreview() {
             editUiState = ZoneFormUiState(),
             editActions = ZoneFormActions(),
             editingZoneId = null,
-            onNotificationsClick = {},
-            onSettingsClick = {},
+            onBackClick = {},
             onAddConfirm = {},
             onZoneClick = {},
             onEditDismiss = {},
