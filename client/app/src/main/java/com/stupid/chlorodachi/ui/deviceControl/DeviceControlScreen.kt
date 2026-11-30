@@ -40,6 +40,7 @@ import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 @Composable
 fun DeviceControlRoute(
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onDeviceClick: (String) -> Unit,
     viewModel: DeviceControlViewModel = viewModel(factory = DeviceControlViewModel.Factory)
 ) {
@@ -48,6 +49,7 @@ fun DeviceControlRoute(
     DeviceControlScreen(
         uiState = uiState,
         onBackClick = onBackClick,
+        onSearchClick = onSearchClick,
         onDeviceClick = onDeviceClick,
     )
 }
@@ -57,6 +59,7 @@ fun DeviceControlRoute(
 fun DeviceControlScreen(
     uiState: DeviceControlUiState,
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onDeviceClick: (String) -> Unit
 ) {
     Surface(
@@ -72,6 +75,7 @@ fun DeviceControlScreen(
                 ScreenBackTopBar(
                     title = stringResource(R.string.device_control_screen_title),
                     onBackClick = onBackClick,
+                    onSearchClick = onSearchClick,
                     scrollBehavior = scrollBehavior
                 )
             }
@@ -147,6 +151,7 @@ fun DeviceControlScreenPreview() {
                 devices = datasource.loadDemoDevices().toUiModels(zones)
             ),
             onBackClick = {},
+            onSearchClick = {},
             onDeviceClick = {},
         )
     }

@@ -74,6 +74,7 @@ private fun ZoneFormViewModel.actions() = ZoneFormActions(
 @Composable
 fun ZonesRoute(
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     viewModel: ZonesViewModel = viewModel(factory = ZonesViewModel.Factory),
     addViewModel: ZoneFormViewModel = viewModel(),
     editViewModel: ZoneEditViewModel = viewModel(),
@@ -94,6 +95,7 @@ fun ZonesRoute(
         editActions = editActions,
         editingZoneId = editingZoneId,
         onBackClick = onBackClick,
+        onSearchClick = onSearchClick,
         onAddConfirm = {},
         onZoneClick = { zoneId ->
             viewModel.formStateFor(zoneId)?.let { editViewModel.start(zoneId, it) }
@@ -113,6 +115,7 @@ fun ZonesScreen(
     editActions: ZoneFormActions,
     editingZoneId: String?,
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     onAddConfirm: () -> Unit,
     onZoneClick: (String) -> Unit,
     onEditDismiss: () -> Unit,
@@ -131,6 +134,7 @@ fun ZonesScreen(
                 ScreenBackTopBar(
                     title = stringResource(R.string.zones_screen_title),
                     onBackClick = onBackClick,
+                    onSearchClick = onSearchClick,
                     scrollBehavior = scrollBehavior
                 )
             },
@@ -259,6 +263,7 @@ fun ZonesScreenPreview() {
             editActions = ZoneFormActions(),
             editingZoneId = null,
             onBackClick = {},
+            onSearchClick = {},
             onAddConfirm = {},
             onZoneClick = {},
             onEditDismiss = {},

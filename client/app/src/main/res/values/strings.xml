@@ -17,6 +17,7 @@
     <string name="soil_status_wet">Мокрая</string>
     <string name="soil_status_moist">Влажная</string>
     <string name="app_bar_actions_back">Назад</string>
+    <string name="app_bar_actions_search">Поиск</string>
     <string name="app_bar_actions_notifications">Уведомления</string>
     <string name="app_bar_actions_settings">Настройки</string>
     <string name="zones_screen_title">Зоны</string>

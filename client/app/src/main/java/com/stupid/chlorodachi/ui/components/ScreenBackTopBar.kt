@@ -17,6 +17,7 @@ import com.stupid.chlorodachi.R
 fun ScreenBackTopBar(
     title: String,
     onBackClick: () -> Unit,
+    onSearchClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     TopAppBar(
@@ -32,6 +33,14 @@ fun ScreenBackTopBar(
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.app_bar_actions_back)
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onSearchClick) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.app_bar_actions_search)
                 )
             }
         },
