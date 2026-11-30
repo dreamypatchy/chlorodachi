@@ -48,5 +48,10 @@ fastapi dev app/main.py
 ---
 \
 **Docker:**\
-*No docker support yet*
+Navigate to the `server/` folder and start docker compose:
+
+```bash
+ENV_FILE=<your .env file> docker compose --build
+```
+*The API would be available at localhost:6886 by default.*
 

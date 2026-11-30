@@ -25,6 +25,13 @@ TODO:
 + schemas connection with API
 - acceptable ranges for autmoatization
 '''
+class TriggerType(str, Enum):
+    less = "less"
+    less_equal = "less_equal"
+    equal = "equal"
+    greater = "greater"
+    greater_equal = "greater_equal"
+    not_equal = "not_equal"
 
 class Metric(str, Enum):
     temperature = "temperature"
@@ -36,11 +43,18 @@ class DeviceRole(str, Enum):
     sensor = "sensor"
     actuator = "actuator"
 
+class DeviceType(str, Enum):
+    irrigation = "irrigation"
+    termostat = "termostat"
+    lamp = "lamp"
+    humidifier = "humidifier"
+    controller = "controller"
+
 class UnregisteredDevices(Document):
     serial_number: str
 
 class Session(Document):
-    _id: str
+    id: str
     user_id: str
     is_revoked: bool = False
     created_at: int
@@ -60,7 +74,7 @@ class Device(Document):
     serial_number: str = Field(..., unique = True)
     name: str | None = None
     role: DeviceRole
-    device_type: str | None = None
+    device_type: DeviceType | None = None
     isActivated: bool = False
     activationDate: int | None = None
 
@@ -68,22 +82,21 @@ class Device(Document):
     actuator: ActuatorConfig | None = None
 
     class Settings:
-        name = "device"
+        name = "Device"
 
 class Automation(BaseModel):
     name: str | None = None
     enabled: bool = True
     metric: Metric
 
-    min_value: float | None = None
-    max_value: float | None = None
-    trigger_sensor: Link[Device] | None = None
+    trigger_sensor: Link[Device]
     actuator: Link[Device] 
 
-    trigger_value_min: float | None = None
-    trigger_value_max: float | None = None
+    trigger_value: float | None = None
+    trigger_type: TriggerType | None = None
+    target_value: float | None = None
 
-    reset_when_normal: bool = True
+    last_triggered: int | None = None 
 
 class ZoneRange(BaseModel):
     maxhumidity: float | None = None
@@ -124,10 +137,10 @@ class Greenhouse(BaseModel):
 class User(Document):
     username: str
     password: str
-    greenhouse: Link[Greenhouse] | None = None
+    greenhouse: Greenhouse | None = None
 
     class Settings:
-        name = "user"        
+        name = "User"        
 
 
 #TODO rest of the functions. NO MORE

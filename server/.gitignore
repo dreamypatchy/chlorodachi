@@ -5,6 +5,7 @@ __pycache__/
 
 # C extensions
 *.so
+app/core/seed.py
 
 # Distribution / packaging
 .Python
