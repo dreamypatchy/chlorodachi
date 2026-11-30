@@ -6,8 +6,11 @@ import com.stupid.chlorodachi.model.Automation
 import com.stupid.chlorodachi.model.AutomationBlockReason
 import com.stupid.chlorodachi.model.Device
 import com.stupid.chlorodachi.model.DeviceRole
+import com.stupid.chlorodachi.model.Event
+import com.stupid.chlorodachi.model.EventLevel
 import com.stupid.chlorodachi.model.Metric
 import com.stupid.chlorodachi.model.SensorConfig
+import com.stupid.chlorodachi.model.TriggerType
 import com.stupid.chlorodachi.model.Zone
 import com.stupid.chlorodachi.model.ZoneInformation
 import com.stupid.chlorodachi.model.ZoneRange
@@ -167,6 +170,7 @@ class Datasource {
                             metric = Metric.MOISTURE,
                             triggerSensor = device("92fa0d6"),
                             actuator = device("cdb9564"),
+                            triggerType = TriggerType.LESS_EQUAL,
                             triggerValue = 25.0,
                             targetValue = 50.0,
                             lastRun = null,
@@ -202,6 +206,7 @@ class Datasource {
                             metric = Metric.MOISTURE,
                             triggerSensor = device("a03e6b9"),
                             actuator = device("165c715"),
+                            triggerType = TriggerType.LESS_EQUAL,
                             triggerValue = 20.0,
                             targetValue = 50.0,
                             lastRun = demoUpdate - 60 // 1 min ago
@@ -212,6 +217,7 @@ class Datasource {
                             metric = Metric.TEMPERATURE,
                             triggerSensor = device("6dc7250"),
                             actuator = device("584640d"),
+                            triggerType = TriggerType.LESS_EQUAL,
                             triggerValue = 10.0,
                             targetValue = 13.0,
                             lastRun = demoUpdate - 2 * 3_600 // 2 h ago
@@ -334,6 +340,7 @@ class Datasource {
                             metric = Metric.ILLUMINANCE,
                             triggerSensor = device("c94f0d3"),
                             actuator = device("dce201b"),
+                            triggerType = TriggerType.LESS_EQUAL,
                             triggerValue = 4_200.0,
                             targetValue = 0.8,
                             lastRun = demoUpdate - 4 * 3_600 // 4 h ago
@@ -348,4 +355,35 @@ class Datasource {
 
     fun loadDemoAutomations(): List<Automation> =
         loadDemoZones().flatMap { it.zoneInformation?.automation.orEmpty() }
+
+    fun loadDemoEvents(): List<Event> {
+        val zones = loadDemoZones().associateBy { it.name }
+        val now = (System.currentTimeMillis() / 1_000).toInt()
+        return listOf(
+            Event(
+                level = EventLevel.INFO,
+                time = now - 60,
+                zone = zones.getValue("Помидоры"),
+                device = device("165c715"),
+                value = null,
+                state = "Запущено"
+            ),
+            Event(
+                level = EventLevel.INFO,
+                time = now - 2 * 3_600,
+                zone = zones.getValue("Помидоры"),
+                device = device("584640d"),
+                value = 12.0,
+                state = "Установлена температура"
+            ),
+            Event(
+                level = EventLevel.INFO,
+                time = now - 4 * 3_600,
+                zone = zones.getValue("Арбузы"),
+                device = device("dce201b"),
+                value = null,
+                state = "Отключено"
+            )
+        )
+    }
 }

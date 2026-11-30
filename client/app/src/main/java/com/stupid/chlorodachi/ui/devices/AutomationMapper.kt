@@ -8,6 +8,7 @@ fun Automation.toUiModel(zoneName: String?): AutomationUiModel {
         name = name,
         enabled = enabled,
         metric = metric,
+        triggerType = triggerType,
         lastRun = lastRun,
         blockedReason = blockedReason,
         zoneName = zoneName

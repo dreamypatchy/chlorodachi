@@ -84,7 +84,7 @@ fun DeviceListItem(
 }
 
 @Composable
-private fun DeviceUiModel.leadingIcon(): Painter = when (deviceType) {
+internal fun DeviceUiModel.leadingIcon(): Painter = when (deviceType) {
     "temperature" -> painterResource(R.drawable.ic_thermostat)
     "humidity", "moisture" -> painterResource(R.drawable.ic_water_drop)
     "illuminance" -> painterResource(R.drawable.ic_light_mode)

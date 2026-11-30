@@ -48,4 +48,7 @@
     <string name="automation_cant_run">Не может быть запущено: %1$s</string>
     <string name="automation_blocked_no_water">Нет воды</string>
     <string name="device_control_screen_title">Устройства</string>
+    <string name="history_screen_title">История</string>
+    <string name="history_screen_graphs_section_title">Графики</string>
+    <string name="history_screen_events_section_title">События</string>
 </resources>
