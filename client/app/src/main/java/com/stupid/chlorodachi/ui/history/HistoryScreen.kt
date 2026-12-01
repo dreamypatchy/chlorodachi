@@ -52,6 +52,8 @@ import ir.ehsannarmani.compose_charts.models.Line
 @Composable
 fun HistoryRoute(
     onGraphsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -59,8 +61,8 @@ fun HistoryRoute(
     HistoryScreen(
         uiState = uiState,
         onGraphsClick = onGraphsClick,
-        onNotificationsClick = {},
-        onSettingsClick = {}
+        onNotificationsClick = onNotificationsClick,
+        onSettingsClick = onSettingsClick
     )
 }
 

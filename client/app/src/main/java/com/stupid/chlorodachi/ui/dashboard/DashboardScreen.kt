@@ -40,16 +40,20 @@ import com.stupid.chlorodachi.ui.zone.toUiModel
 
 @Composable
 fun DashboardRoute(
+    onZoneClick: (ZoneUiModel) -> Unit,
+    onSeeAllClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DashboardScreen(
         uiState = uiState,
-        onZoneClick = {},
-        onSeeAllClick = {},
-        onNotificationsClick = {},
-        onSettingsClick = {}
+        onZoneClick = onZoneClick,
+        onSeeAllClick = onSeeAllClick,
+        onNotificationsClick = onNotificationsClick,
+        onSettingsClick = onSettingsClick
     )
 }
 

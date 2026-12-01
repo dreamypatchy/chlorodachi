@@ -31,15 +31,18 @@ import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 
 @Composable
 fun DevicesRoute(
+    onSeeAllClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: DevicesViewModel = viewModel(factory = DevicesViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DevicesScreen(
         uiState = uiState,
-        onSeeAllClick = {},
-        onNotificationsClick = {},
-        onSettingsClick = {}
+        onSeeAllClick = onSeeAllClick,
+        onNotificationsClick = onNotificationsClick,
+        onSettingsClick = onSettingsClick
     )
 }
 

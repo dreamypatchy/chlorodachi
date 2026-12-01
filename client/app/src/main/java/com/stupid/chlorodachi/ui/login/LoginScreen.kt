@@ -103,6 +103,7 @@ fun LoginDataField(
 
 @Composable
 fun LoginRoute(
+    onConnectClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel()
 ) {
@@ -113,7 +114,10 @@ fun LoginRoute(
         onServerAddressChange = viewModel::onServerAddressChange,
         onUsernameChange = viewModel::onUsernameChange,
         onPasswordChange = viewModel::onPasswordChange,
-        onConnectClick = viewModel::onConnectClick,
+        onConnectClick = {
+            viewModel.onConnectClick()
+            onConnectClick()
+        },
         modifier = modifier
     )
 }
