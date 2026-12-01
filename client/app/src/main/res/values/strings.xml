@@ -53,4 +53,27 @@
     <string name="history_screen_title">История</string>
     <string name="history_screen_graphs_section_title">Графики</string>
     <string name="history_screen_events_section_title">События</string>
+    <string name="settings_screen_title">Настройки</string>
+    <string name="settings_appearance_title">Внешний вид</string>
+    <string name="settings_appearance_description">Темы, шрифт, цвета</string>
+    <string name="settings_appearance_theme">Тема</string>
+    <string name="settings_appearance_font">Шрифт</string>
+    <string name="settings_appearance_colors">Цвета</string>
+    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_description">Оповещения, приоритет</string>
+    <string name="settings_notifications_alerts">Оповещения</string>
+    <string name="settings_notifications_priority">Приоритет</string>
+    <string name="settings_connection_title">Подключение</string>
+    <string name="settings_connection_description">Адрес сервера, пользователь</string>
+    <string name="settings_connection_server">Адрес сервера</string>
+    <string name="settings_connection_username">Пользователь</string>
+    <string name="settings_developer_title">Настройки разработчика</string>
+    <string name="settings_developer_description">Журнал событий, режим отладки</string>
+    <string name="settings_developer_event_log">Журнал событий</string>
+    <string name="settings_developer_debug_mode">Режим отладки</string>
+    <string name="settings_about_title">О приложении</string>
+    <string name="settings_about_description">Версия, лицензии, об авторах</string>
+    <string name="settings_about_version">Версия</string>
+    <string name="settings_about_licenses">Лицензии</string>
+    <string name="settings_about_authors">Об авторах</string>
 </resources>
