@@ -256,7 +256,7 @@ private fun EventListItem(
 }
 
 @Composable
-private fun EventUiModel.supportingText(): String {
+internal fun EventUiModel.supportingText(): String {
     val valueText = value?.let {
         val unit = when (device.deviceType) {
             "temperature", "thermostat" -> "°C"

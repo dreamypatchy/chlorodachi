@@ -86,14 +86,14 @@ fun AutomationListItem(
 }
 
 @Composable
-private fun AutomationUiModel.leadingIcon(): Painter = when (metric) {
+internal fun AutomationUiModel.leadingIcon(): Painter = when (metric) {
     Metric.TEMPERATURE -> painterResource(R.drawable.ic_thermostat)
     Metric.MOISTURE, Metric.HUMIDITY -> painterResource(R.drawable.ic_water_drop)
     Metric.ILLUMINANCE -> painterResource(R.drawable.ic_light_mode)
 }
 
 @Composable
-private fun AutomationUiModel.supportingText(): String {
+internal fun AutomationUiModel.supportingText(): String {
     blockedReason?.let { reason ->
         val reasonText = when (reason) {
             AutomationBlockReason.NO_WATER -> stringResource(R.string.automation_blocked_no_water)

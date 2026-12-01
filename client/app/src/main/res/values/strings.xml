@@ -20,6 +20,7 @@
     <string name="app_bar_actions_search">Поиск</string>
     <string name="app_bar_actions_notifications">Уведомления</string>
     <string name="app_bar_actions_settings">Настройки</string>
+    <string name="notifications_screen_title">Уведомления</string>
     <string name="zones_screen_title">Зоны</string>
     <string name="zones_screen_zone_info">X: %1$s | Y: %2$s | В: %3$s | Ш: %4$s</string>
     <string name="zones_screen_zone_add_dialog">Добавить зону</string>
