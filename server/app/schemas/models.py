@@ -75,8 +75,8 @@ class Device(Document):
     name: str | None = None
     role: DeviceRole
     device_type: DeviceType | None = None
-    isActivated: bool = False
-    activationDate: int | None = None
+    is_activated: bool = False
+    activation_date: int | None = None
 
     sensor: SensorConfig | None = None
     actuator: ActuatorConfig | None = None
@@ -99,14 +99,14 @@ class Automation(BaseModel):
     last_triggered: int | None = None 
 
 class ZoneRange(BaseModel):
-    maxhumidity: float | None = None
-    minhumidity: float | None = None
-    maxtemperature: float | None = None
-    mintemperature: float | None = None
-    maxmoisture: float | None = None
-    minmoisture: float | None = None
-    maxilluminance: float | None = None
-    minilluminance: float | None = None
+    max_humidity: float | None = None
+    min_humidity: float | None = None
+    max_temperature: float | None = None
+    min_temperature: float | None = None
+    max_moisture: float | None = None
+    min_moisture: float | None = None
+    max_illuminance: float | None = None
+    min_illuminance: float | None = None
 
 class ZoneInformation(BaseModel):
     plant: str | None = None
@@ -114,8 +114,8 @@ class ZoneInformation(BaseModel):
     humidity: float = 0.0
     moisture: float = 0.0
     illuminance: float = 0.0
-    zonerange: ZoneRange | None = None
-    automation: List[Automation] = Field(default_factory=list)
+    zone_range: ZoneRange | None = None
+    automations: List[Automation] = Field(default_factory=list)
 
 class Zone(BaseModel):
     id: PydanticObjectId = Field(default_factory=PydanticObjectId)
@@ -126,7 +126,7 @@ class Zone(BaseModel):
     w: float
 
     devices: list[Link[Device]] = Field(default_factory=list)
-    zoneinformation: ZoneInformation = Field(default_factory=ZoneInformation)
+    zone_information: ZoneInformation = Field(default_factory=ZoneInformation)
 
 class Greenhouse(BaseModel):
     name: str

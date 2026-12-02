@@ -6,6 +6,7 @@ from app.core.database import init_db, close_db
 from app.api.v1.login import router as login_router
 from app.api.v1.imageio import router as image_router
 from app.api.v1.test_router import router as test_router
+from app.api.v1.greenhouse import router as greenhouse_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,6 +27,7 @@ async def home():
 
 app.include_router(login_router)
 app.include_router(image_router)
+app.include_router(greenhouse_router)
 
 if settings.debug == True:
     app.include_router(test_router)

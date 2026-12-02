@@ -34,27 +34,6 @@ async def close_db():
     if client:
         client.close() 
 
-async def find_user(name: str):
-    found_user = await User.find_one({"username": name})
-    if found_user:
-        return found_user
-    else:
-        return None
-
-async def find_device(serial: str):
-    found_device = await Device.find_one({"serial_number": serial})
-    if found_device:
-        return found_device
-    else:
-        return None
-
-async def find_session(sid: str):
-    found_session = await Session.find_one({"_id": sid})
-    if found_session:
-        return found_session
-    else:
-        return None
-
 async def get_user_id(username: str):
     fi_user = await find_user(username)
     if fi_user:
@@ -166,6 +145,26 @@ async def link_device_zone(zone_id: str, device_serial: str):
 '''
 Queries
 '''
+async def find_user(name: str):
+    found_user = await User.find_one({"username": name})
+    if found_user:
+        return found_user
+    else:
+        return None
+
+async def find_device(serial: str):
+    found_device = await Device.find_one({"serial_number": serial})
+    if found_device:
+        return found_device
+    else:
+        return None
+
+async def find_session(sid: str):
+    found_session = await Session.find_one({"_id": sid})
+    if found_session:
+        return found_session
+    else:
+        return None
 
 async def get_unregistered():
     device_list = []
@@ -173,6 +172,20 @@ async def get_unregistered():
         device_list.append(device)
     
     return device_list
+
+async def find_zone(username: str, zone_id: str):
+    fi_user = await find_user(username)
+
+    if fi_user:
+        fi_zone = next((z for z in fi_user.greenhouse.zones if z.id == PydanticObjectId(zone_id)), None)
+        return fi_zone
+    else:
+        return None
+
+async def find_automations(username: str, zone_id: str):
+    fi_zone = await find_zone(username=username, zone_id=zone_id)
+    
+    return fi_zone.zoneinformation.automations
 
 '''
 Deletions

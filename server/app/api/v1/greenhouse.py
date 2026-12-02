@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status, Request
 from app.core.security import token_decode, token_encode
-from app.core.database import find_user, find_device, get_unregistered, put_unregistered
+from app.core.database import find_user, find_device, get_unregistered, put_unregistered, find_zone, find_automations
 from app.core.exceptions import *
-from app.core.utils import now_timestamp
+import time
 
 from pydantic import BaseModel
 
@@ -30,7 +30,7 @@ async def post_unregistered_devices(token: str):
     try:
         token = token_decode(token=token)
         serial = token["sub"]
-        if token["typ"] == "registration" and token["exp"] > now_timestamp():
+        if token["typ"] == "registration" and token["exp"] > time.time():
             put_unregistered(serial_number=serial_number)
         else:
             raise InvalidOrExpiredToken
@@ -42,3 +42,11 @@ async def post_unregistered_devices(token: str):
 @router.get("/unregistered/get")
 async def get_unregistered_devices():
     return {"devices": get_unregistered()}
+
+@router.post("/zone", status_code=status.HTTP_200_OK)
+async def get_zone(username: str, zone_id: str):
+    return await find_zone(username=username, zone_id=zone_id)
+
+@router.post("/automations", status_code=status.HTTP_200_OK)
+async def get_automations(username: str, zone_id: str):
+    return await find_automations(username=username, zone_id=zone_id)
