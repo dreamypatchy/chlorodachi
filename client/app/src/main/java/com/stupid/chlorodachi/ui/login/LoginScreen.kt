@@ -56,8 +56,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 
 private data class LoginDialogContent(
@@ -124,25 +125,25 @@ fun LoginDataField(
 
 @Composable
 fun LoginRoute(
-    modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = viewModel()
+    repository: ChlorodachiRepository,
+    onConnected: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val viewModel = repositoryViewModel(repository) { LoginViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var dialogContent by remember { mutableStateOf<LoginDialogContent?>(null) }
 
-    LaunchedEffect(uiState.serverResponse, uiState.connectionError) {
+    LaunchedEffect(uiState.isConnected) {
+        if (uiState.isConnected) onConnected()
+    }
+
+    LaunchedEffect(uiState.connectionError) {
         val connectionError = uiState.connectionError
-        val serverResponse = uiState.serverResponse
-        dialogContent = when {
-            connectionError != null -> LoginDialogContent(
+        dialogContent = connectionError?.let {
+            LoginDialogContent(
                 title = R.string.login_connection_error_title,
-                message = connectionError
+                message = it
             )
-            serverResponse != null -> LoginDialogContent(
-                title = R.string.login_server_response_title,
-                message = serverResponse
-            )
-            else -> null
         }
     }
 

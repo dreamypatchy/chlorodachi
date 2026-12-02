@@ -42,9 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.model.Zone
 import com.stupid.chlorodachi.ui.components.ScreenBackTopBar
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 import com.stupid.chlorodachi.ui.zone.ZoneCard
 import com.stupid.chlorodachi.ui.zone.ZoneUiModel
@@ -73,12 +75,13 @@ private fun ZoneFormViewModel.actions() = ZoneFormActions(
 
 @Composable
 fun ZonesRoute(
+    repository: ChlorodachiRepository,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
-    viewModel: ZonesViewModel = viewModel(factory = ZonesViewModel.Factory),
     addViewModel: ZoneFormViewModel = viewModel(),
     editViewModel: ZoneEditViewModel = viewModel(),
 ) {
+    val viewModel = repositoryViewModel(repository) { ZonesViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val addUiState by addViewModel.uiState.collectAsStateWithLifecycle()
     val editUiState by editViewModel.uiState.collectAsStateWithLifecycle()

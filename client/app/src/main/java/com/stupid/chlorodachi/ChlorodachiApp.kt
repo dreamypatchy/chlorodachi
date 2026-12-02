@@ -2,6 +2,7 @@ package com.stupid.chlorodachi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
@@ -21,6 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.data.NetworkChlorodachiRepository
 import com.stupid.chlorodachi.ui.dashboard.DashboardRoute
 import com.stupid.chlorodachi.ui.deviceControl.DeviceControlRoute
 import com.stupid.chlorodachi.ui.devices.DevicesRoute
@@ -68,6 +70,7 @@ private val bottomNavigationDestinations = listOf(
 @Composable
 fun ChlorodachiApp() {
     val navController = rememberNavController()
+    val repository = remember { NetworkChlorodachiRepository() }
     val currentRoute by navController.currentBackStackEntryAsState()
     val currentScreen = currentRoute?.destination?.route
     val showBottomBar = bottomNavigationDestinations.any { it.screen.name == currentScreen }
@@ -96,10 +99,21 @@ fun ChlorodachiApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = ChlorodachiScreen.Login.name) {
-                LoginRoute()
+                LoginRoute(
+                    repository = repository,
+                    onConnected = {
+                        navController.navigate(ChlorodachiScreen.Dashboard.name) {
+                            popUpTo(ChlorodachiScreen.Login.name) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable(route = ChlorodachiScreen.Dashboard.name) {
                 DashboardRoute(
+                    repository = repository,
                     onZoneClick = { navController.navigate(ChlorodachiScreen.Zones.name) },
                     onSeeAllClick = { navController.navigate(ChlorodachiScreen.Zones.name) },
                     onNotificationsClick = { navController.navigate(ChlorodachiScreen.Notifications.name) },
@@ -108,6 +122,7 @@ fun ChlorodachiApp() {
             }
             composable(route = ChlorodachiScreen.Devices.name) {
                 DevicesRoute(
+                    repository = repository,
                     onSeeAllClick = { navController.navigate(ChlorodachiScreen.DeviceControl.name) },
                     onNotificationsClick = { navController.navigate(ChlorodachiScreen.Notifications.name) },
                     onSettingsClick = { navController.navigate(ChlorodachiScreen.Settings.name) }
@@ -122,12 +137,14 @@ fun ChlorodachiApp() {
             }
             composable(route = ChlorodachiScreen.Zones.name) {
                 ZonesRoute(
+                    repository = repository,
                     onBackClick = { navController.popBackStack() },
                     onSearchClick = {}
                 )
             }
             composable(route = ChlorodachiScreen.DeviceControl.name) {
                 DeviceControlRoute(
+                    repository = repository,
                     onBackClick = { navController.popBackStack() },
                     onSearchClick = {},
                     onDeviceClick = {}
@@ -135,6 +152,7 @@ fun ChlorodachiApp() {
             }
             composable(route = ChlorodachiScreen.Notifications.name) {
                 NotificationsRoute(
+                    repository = repository,
                     onBackClick = { navController.popBackStack() },
                     onSearchClick = {},
                     onNotificationClick = {}

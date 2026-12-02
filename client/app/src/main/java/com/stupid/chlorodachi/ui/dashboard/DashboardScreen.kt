@@ -26,12 +26,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.model.Zone
 import com.stupid.chlorodachi.ui.components.ScreenTopBar
 import com.stupid.chlorodachi.ui.components.SectionHeader
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 import com.stupid.chlorodachi.ui.zone.ZoneCard
 import com.stupid.chlorodachi.ui.zone.ZoneTile
@@ -40,12 +41,13 @@ import com.stupid.chlorodachi.ui.zone.toUiModel
 
 @Composable
 fun DashboardRoute(
+    repository: ChlorodachiRepository,
     onZoneClick: (ZoneUiModel) -> Unit,
     onSeeAllClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
+    onSettingsClick: () -> Unit
 ) {
+    val viewModel = repositoryViewModel(repository) { DashboardViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DashboardScreen(
