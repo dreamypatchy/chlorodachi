@@ -9,6 +9,9 @@
     <string name="login_screen_connect">Подключиться</string>
     <string name="login_screen_show_password">Показать пароль</string>
     <string name="login_screen_hide_password">Скрыть пароль</string>
+    <string name="login_server_response_title">Ответ сервера</string>
+    <string name="login_connection_error_title">Ошибка подключения</string>
+    <string name="dialog_close">Закрыть</string>
     <string name="dashboard_screen_title">Панель управления</string>
     <string name="dashboard_screen_greenhouse_map_section_title">Карта теплицы</string>
     <string name="dashboard_screen_zones_section_title">Зоны</string>

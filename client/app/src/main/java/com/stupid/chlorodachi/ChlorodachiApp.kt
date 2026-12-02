@@ -96,16 +96,7 @@ fun ChlorodachiApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = ChlorodachiScreen.Login.name) {
-                LoginRoute(
-                    onConnectClick = {
-                        navController.navigate(ChlorodachiScreen.Dashboard.name) {
-                            popUpTo(ChlorodachiScreen.Login.name) {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                )
+                LoginRoute()
             }
             composable(route = ChlorodachiScreen.Dashboard.name) {
                 DashboardRoute(

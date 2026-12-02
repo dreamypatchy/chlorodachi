@@ -11,6 +11,8 @@ foundation = "1.13.0"
 composeCharts = "1.0.0"
 uiGraphics = "1.13.0"
 navigationCompose = "2.10.2"
+retrofit = "3.0.0"
+retrofitConverterScalars = "3.0.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -29,6 +31,8 @@ androidx-compose-foundation = { group = "androidx.compose.foundation", name = "f
 compose-charts = { group = "io.github.ehsannarmani", name = "compose-charts", version.ref = "composeCharts" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics", version.ref = "uiGraphics" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit"}
+retrofit-converter-scalars = { group = "com.squareup.retrofit2", name = "converter-scalars", version.ref = "retrofitConverterScalars"}
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

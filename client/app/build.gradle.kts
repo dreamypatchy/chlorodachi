@@ -55,4 +55,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.compose.charts)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.scalars)
+
 }

@@ -12,3 +12,4 @@ Android app for the chlorodachi project with MD3E design
 
 - [Jetpack Compose](https://developer.android.com/compose)
 - [ComposeCharts](https://github.com/ehsannarmani/ComposeCharts)
+- [Retrofit](https://github.com/lysine-dev/retrofit)
