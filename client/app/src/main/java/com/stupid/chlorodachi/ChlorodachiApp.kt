@@ -1,6 +1,8 @@
 package com.stupid.chlorodachi
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
@@ -13,6 +15,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
 import androidx.annotation.DrawableRes
@@ -21,6 +25,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stupid.chlorodachi.R
 import com.stupid.chlorodachi.data.NetworkChlorodachiRepository
 import com.stupid.chlorodachi.ui.dashboard.DashboardRoute
@@ -30,6 +38,8 @@ import com.stupid.chlorodachi.ui.history.HistoryRoute
 import com.stupid.chlorodachi.ui.login.LoginRoute
 import com.stupid.chlorodachi.ui.notifications.NotificationsRoute
 import com.stupid.chlorodachi.ui.settings.SettingsRoute
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
+import com.stupid.chlorodachi.ui.session.SessionViewModel
 import com.stupid.chlorodachi.ui.zones.ZonesRoute
 
 enum class ChlorodachiScreen {
@@ -71,11 +81,38 @@ private val bottomNavigationDestinations = listOf(
 fun ChlorodachiApp() {
     val navController = rememberNavController()
     val repository = remember { NetworkChlorodachiRepository() }
+    val sessionViewModel = repositoryViewModel(repository) { SessionViewModel(repository) }
+    val sessionUiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
     val currentRoute by navController.currentBackStackEntryAsState()
     val currentScreen = currentRoute?.destination?.route
     val showBottomBar = bottomNavigationDestinations.any { it.screen.name == currentScreen }
 
+    LaunchedEffect(sessionUiState.refreshError) {
+        sessionUiState.refreshError?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            sessionViewModel.clearRefreshError()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, sessionViewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> sessionViewModel.startPolling()
+                Lifecycle.Event.ON_STOP -> sessionViewModel.stopPolling()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            sessionViewModel.stopPolling()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 AppBottomNavigationBar(
@@ -102,6 +139,7 @@ fun ChlorodachiApp() {
                 LoginRoute(
                     repository = repository,
                     onConnected = {
+                        sessionViewModel.startPolling()
                         navController.navigate(ChlorodachiScreen.Dashboard.name) {
                             popUpTo(ChlorodachiScreen.Login.name) {
                                 inclusive = true
