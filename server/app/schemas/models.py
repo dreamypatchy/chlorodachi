@@ -25,6 +25,8 @@ TODO:
 + schemas connection with API
 - acceptable ranges for autmoatization
 '''
+
+
 class TriggerType(str, Enum):
     less = "less"
     less_equal = "less_equal"
@@ -43,6 +45,10 @@ class DeviceRole(str, Enum):
     sensor = "sensor"
     actuator = "actuator"
 
+class EventLevel(str, Enum):
+    info = "info"
+    error = "error"
+
 class DeviceType(str, Enum):
     irrigation = "irrigation"
     termostat = "termostat"
@@ -52,6 +58,14 @@ class DeviceType(str, Enum):
 
 class UnregisteredDevices(Document):
     serial_number: str
+
+class Event(Document):
+    level: EventLevel
+    time: int
+    zone_id: PydanticObjectId
+    device_serial: str
+    value: float | None = None
+    state: str
 
 class Session(Document):
     id: str
