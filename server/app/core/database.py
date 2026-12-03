@@ -24,7 +24,7 @@ async def init_db():
     max_attempts = 5 
     for attempt in range (1, max_attempts):
         try:
-            await init_beanie(database=db, document_models=[User, Device, Session])
+            await init_beanie(database=db, document_models=[User, Device, Session, UnregisteredDevices, Event])
             break
         except ServerSelectionTimeoutError:
             print(f"DB initialization failed. Attempt: {attempt}/{max_attempts}. Trying again.")
@@ -201,6 +201,10 @@ async def link_device_zone(zone_id: str, device_serial: str):
 '''
 Queries
 '''
+async def find_events():
+    found_events = await Event.find_all().to_list()
+    return found_events
+
 async def find_user(name: str):
     found_user = await User.find_one({"username": name})
     if found_user:
