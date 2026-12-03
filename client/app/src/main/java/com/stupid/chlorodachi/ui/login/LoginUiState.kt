@@ -5,6 +5,6 @@ data class LoginUiState(
     val username: String = "",
     val password: String = "",
     val isConnecting: Boolean = false,
-    val serverResponse: String? = null,
+    val isConnected: Boolean = false,
     val connectionError: String? = null
 )

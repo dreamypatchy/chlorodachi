@@ -28,22 +28,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.ui.components.ScreenBackTopBar
 import com.stupid.chlorodachi.ui.device.DeviceListItem
 import com.stupid.chlorodachi.ui.device.DeviceUiModel
 import com.stupid.chlorodachi.ui.device.toUiModels
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 
 @Composable
 fun DeviceControlRoute(
+    repository: ChlorodachiRepository,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onDeviceClick: (String) -> Unit,
-    viewModel: DeviceControlViewModel = viewModel(factory = DeviceControlViewModel.Factory)
+    onDeviceClick: (String) -> Unit
 ) {
+    val viewModel = repositoryViewModel(repository) { DeviceControlViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DeviceControlScreen(

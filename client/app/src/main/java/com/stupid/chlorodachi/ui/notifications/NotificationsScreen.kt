@@ -30,8 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.data.Datasource
 import com.stupid.chlorodachi.ui.components.ScreenBackTopBar
 import com.stupid.chlorodachi.ui.device.leadingIcon
@@ -40,15 +40,19 @@ import com.stupid.chlorodachi.ui.devices.supportingText
 import com.stupid.chlorodachi.ui.devices.toUiModels
 import com.stupid.chlorodachi.ui.history.supportingText
 import com.stupid.chlorodachi.ui.history.toUiModels
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.theme.ChlorodachiTheme
 
 @Composable
 fun NotificationsRoute(
+    repository: ChlorodachiRepository,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
     onNotificationClick: (NotificationUiModel) -> Unit,
-    viewModel: NotificationViewModel = viewModel(factory = NotificationViewModel.Factory)
 ) {
+    val viewModel = repositoryViewModel(repository) {
+        NotificationViewModel(repository, Datasource())
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     NotificationsScreen(
