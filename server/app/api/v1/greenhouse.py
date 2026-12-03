@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Request
 from app.core.security import token_decode, token_encode
-from app.core.database import find_user, find_device, get_unregistered, put_unregistered, find_zone, find_automations
+from app.core.database import find_user, find_device, get_unregistered, put_unregistered, find_zone, find_automations, change_zoneinfo_values, change_device_values
 from app.core.exceptions import *
 import time
 
@@ -39,14 +39,32 @@ async def post_unregistered_devices(token: str):
     except DeviceAlreadyExists:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
+@router.post("/zone/info/change", status_code=status.HTTP_200_OK)
+async def set_zoneinfo_attr(attr: str, value, zone_id: str):
+    try:
+        await change_zoneinfo_values(attr=attr, new_value=value, zone_id=zone_id)
+    except AttributeError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Wrong attr")
+    except:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+@router.post("/device/change", status_code=status.HTTP_200_OK)
+async def set_device_values(attr: str, value, device_serial: str):
+    try:
+        await change_device_values(attr=attr, new_value=value, device_serial=device_serial)
+    except AttributeError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Wrong attr")
+    except:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    
 @router.get("/unregistered/get")
 async def get_unregistered_devices():
     return {"devices": get_unregistered()}
 
 @router.post("/zone", status_code=status.HTTP_200_OK)
-async def get_zone(username: str, zone_id: str):
-    return await find_zone(username=username, zone_id=zone_id)
+async def get_zone(zone_id: str):
+    return await find_zone(zone_id=zone_id)
 
 @router.post("/automations", status_code=status.HTTP_200_OK)
-async def get_automations(username: str, zone_id: str):
-    return await find_automations(username=username, zone_id=zone_id)
+async def get_automations(zone_id: str):
+    return await find_automations(zone_id=zone_id)

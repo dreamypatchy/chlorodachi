@@ -1,7 +1,9 @@
+import json
 from pymongo import AsyncMongoClient
 from pymongo.errors import ConfigurationError, ExecutionTimeout, ServerSelectionTimeoutError
 from beanie import init_beanie, PydanticObjectId
 from datetime import datetime, timedelta
+from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import settings
 from app.schemas.models import *
@@ -119,6 +121,60 @@ async def put_unregistered(serial_number: str):
 Configuring parts of the database
 '''
 
+async def change_zoneinfo_values(attr: str, new_value, zone_id: str):
+    target_id = PydanticObjectId(zone_id)
+    user = await User.find_one({"greenhouse.zones.id": target_id})
+
+    if not user:
+        raise UserDoesntExists
+
+    zone = next((z for z in user.greenhouse.zones if z.id == target_id), None)
+
+    if not zone:
+        raise ZoneNotFound
+    
+    if not zone.zone_information:
+        raise NotFound
+
+    field = ZoneInformation.model_fields.get(attr)
+    if field is None:
+        raise AttributeError
+
+    if attr in {"zone_range", "automations"} and isinstance(new_value, str):
+        try:
+            new_value = json.loads(new_value)
+        except json.JSONDecodeError:
+            raise AttributeError
+
+    try:
+        new_value = TypeAdapter(field.annotation).validate_python(new_value)
+    except ValidationError:
+        raise AttributeError
+
+    setattr(zone.zone_information, attr, new_value)
+    await user.save()
+
+async def change_device_values(attr: str, new_value, device_serial: str):
+    fi_device = await find_device(device_serial)
+
+    if not fi_device:
+        raise DeviceNotFound
+
+    field = Device.model_fields.get(attr)
+    if field is None:
+        raise AttributeError
+
+    if attr in {"sensor", "actuator"}:
+        raise CantBeDone
+
+    try:
+        new_value = TypeAdapter(field.annotation).validate_python(new_value)
+    except ValidationError:
+        raise AttributeError
+
+    setattr(fi_device, attr, new_value)
+    await fi_device.save()
+
 async def link_device_zone(zone_id: str, device_serial: str):
     device = await Device.find_one({"serial_number": device_serial})
     if not device:
@@ -126,7 +182,7 @@ async def link_device_zone(zone_id: str, device_serial: str):
 
     target_id = PydanticObjectId(zone_id)
 
-    user = await User.find_one({"greenhouse.zones.id": target_id})
+    user = await User.find_one({"greenhouse.zones.id": PydanticObjectId(target_id)})
     
     if not user:
         raise UserDoesntExists("User for this zone doesn't exists")
@@ -173,16 +229,16 @@ async def get_unregistered():
     
     return device_list
 
-async def find_zone(username: str, zone_id: str):
-    fi_user = await find_user(username)
+async def find_zone(zone_id: str):
+    user = await User.find_one({"greenhouse.zones.id": PydanticObjectId(zone_id)})
 
-    if fi_user:
-        fi_zone = next((z for z in fi_user.greenhouse.zones if z.id == PydanticObjectId(zone_id)), None)
+    if user:
+        fi_zone = next((z for z in user.greenhouse.zones if z.id == PydanticObjectId(zone_id)), None)
         return fi_zone
     else:
         return None
 
-async def find_automations(username: str, zone_id: str):
+async def find_automations(zone_id: str):
     fi_zone = await find_zone(username=username, zone_id=zone_id)
     
     return fi_zone.zoneinformation.automations

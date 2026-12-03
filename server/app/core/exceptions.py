@@ -46,6 +46,12 @@ class ZoneCreationError(Exception):
 class NotDeleted(Exception):
     pass
 
+class NotFound(Exception):
+    pass
+
+class CantBeDone(Exception):
+    pass
+
 #Session
 
 class SessionCreationError(Exception):
