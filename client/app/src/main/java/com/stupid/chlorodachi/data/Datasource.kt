@@ -361,26 +361,29 @@ class Datasource {
         val now = (System.currentTimeMillis() / 1_000).toInt()
         return listOf(
             Event(
+                id = "demo-event-1",
                 level = EventLevel.INFO,
                 time = now - 60,
-                zone = zones.getValue("Помидоры"),
-                device = device("165c715"),
+                zoneId = zones.getValue("Помидоры").id,
+                deviceSerial = "165c715",
                 value = null,
                 state = "Запущено"
             ),
             Event(
+                id = "demo-event-2",
                 level = EventLevel.INFO,
                 time = now - 2 * 3_600,
-                zone = zones.getValue("Помидоры"),
-                device = device("584640d"),
+                zoneId = zones.getValue("Помидоры").id,
+                deviceSerial = "584640d",
                 value = 12.0,
                 state = "Установлена температура"
             ),
             Event(
+                id = "demo-event-3",
                 level = EventLevel.INFO,
                 time = now - 4 * 3_600,
-                zone = zones.getValue("Арбузы"),
-                device = device("dce201b"),
+                zoneId = zones.getValue("Арбузы").id,
+                deviceSerial = "dce201b",
                 value = null,
                 state = "Отключено"
             )

@@ -168,6 +168,7 @@ fun ChlorodachiApp() {
             }
             composable(route = ChlorodachiScreen.History.name) {
                 HistoryRoute(
+                    repository = repository,
                     onGraphsClick = {},
                     onNotificationsClick = { navController.navigate(ChlorodachiScreen.Notifications.name) },
                     onSettingsClick = { navController.navigate(ChlorodachiScreen.Settings.name) }

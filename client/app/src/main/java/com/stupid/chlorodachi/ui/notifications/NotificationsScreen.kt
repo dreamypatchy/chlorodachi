@@ -50,9 +50,7 @@ fun NotificationsRoute(
     onSearchClick: () -> Unit,
     onNotificationClick: (NotificationUiModel) -> Unit,
 ) {
-    val viewModel = repositoryViewModel(repository) {
-        NotificationViewModel(repository, Datasource())
-    }
+    val viewModel = repositoryViewModel(repository) { NotificationViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     NotificationsScreen(
@@ -200,7 +198,7 @@ fun NotificationsScreenPreview() {
             .toUiModels(zones)
             .toBlockedAutomationNotifications() +
             datasource.loadDemoEvents()
-                .toUiModels()
+                .toUiModels(zones)
                 .toErrorEventNotifications()
 
     ChlorodachiTheme {

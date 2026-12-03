@@ -16,6 +16,9 @@ interface ApiService {
 
     @POST("api/v1/test/db/get_user")
     suspend fun getUser(@Query("username") username: String): User
+
+    @GET("api/v1/event/get")
+    suspend fun getEvents(): List<NetworkEvent>
 }
 
 object ApiServiceFactory {

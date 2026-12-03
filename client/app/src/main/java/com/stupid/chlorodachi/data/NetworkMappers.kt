@@ -5,6 +5,8 @@ import com.stupid.chlorodachi.model.ActuatorConfig
 import com.stupid.chlorodachi.model.Automation
 import com.stupid.chlorodachi.model.Device
 import com.stupid.chlorodachi.model.DeviceRole
+import com.stupid.chlorodachi.model.Event
+import com.stupid.chlorodachi.model.EventLevel
 import com.stupid.chlorodachi.model.Greenhouse
 import com.stupid.chlorodachi.model.Metric
 import com.stupid.chlorodachi.model.SensorConfig
@@ -12,6 +14,16 @@ import com.stupid.chlorodachi.model.TriggerType
 import com.stupid.chlorodachi.model.Zone
 import com.stupid.chlorodachi.model.ZoneInformation
 import com.stupid.chlorodachi.model.ZoneRange
+
+fun com.stupid.chlorodachi.network.NetworkEvent.toDomain() = Event(
+    id = id,
+    level = enumValueOf<EventLevel>(level.uppercase()),
+    time = time,
+    zoneId = zoneId,
+    deviceSerial = deviceSerial,
+    value = value,
+    state = state
+)
 
 fun com.stupid.chlorodachi.network.Greenhouse.toDomain() = Greenhouse(
     name = name,

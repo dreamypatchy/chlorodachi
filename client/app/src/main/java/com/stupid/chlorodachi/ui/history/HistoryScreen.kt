@@ -36,9 +36,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.stupid.chlorodachi.data.ChlorodachiRepository
 import com.stupid.chlorodachi.R
 import com.stupid.chlorodachi.data.Datasource
+import com.stupid.chlorodachi.model.Metric
+import com.stupid.chlorodachi.ui.common.repositoryViewModel
 import com.stupid.chlorodachi.ui.components.ScreenTopBar
 import com.stupid.chlorodachi.ui.components.SectionHeader
 import com.stupid.chlorodachi.ui.device.leadingIcon
@@ -51,11 +53,12 @@ import ir.ehsannarmani.compose_charts.models.Line
 
 @Composable
 fun HistoryRoute(
+    repository: ChlorodachiRepository,
     onGraphsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory)
+    onSettingsClick: () -> Unit
 ) {
+    val viewModel = repositoryViewModel(repository) { HistoryViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     HistoryScreen(
@@ -155,16 +158,10 @@ fun HistoryContents(
         }
         item {
             EventsHeader()
-            Text(
-                "not logged yet!!",
-                fontSize = 24.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
         itemsIndexed(
             items = events,
-            key = { _, event -> "${event.device.serialNumber}_${event.time}" }
+            key = { _, event -> event.id }
         ) { index, event ->
             EventListItem(
                 event = event,
@@ -260,13 +257,19 @@ private fun EventListItem(
 @Composable
 internal fun EventUiModel.supportingText(): String {
     val valueText = value?.let {
-        val unit = when (device.deviceType) {
-            "temperature", "thermostat" -> "°C"
-            "humidity", "moisture" -> "%"
-            "illuminance" -> "lx"
-            else -> ""
+        val unit = when (metric) {
+            Metric.TEMPERATURE -> "°C"
+            Metric.HUMIDITY, Metric.MOISTURE -> "%"
+            Metric.ILLUMINANCE -> "lx"
+            null -> when (device.deviceType) {
+                "temperature", "thermostat" -> "°C"
+                "humidity", "moisture" -> "%"
+                "illuminance" -> "lx"
+                else -> ""
+            }
         }
-        "${it.toInt()}${if (unit.isEmpty()) "" else " $unit"}"
+        val formattedValue = it.toString().removeSuffix(".0")
+        "$formattedValue${if (unit.isEmpty()) "" else " $unit"}"
     }
 
     return listOfNotNull(state, valueText)
@@ -277,11 +280,13 @@ internal fun EventUiModel.supportingText(): String {
 @Preview(showBackground = true)
 @Composable
 fun HistoryScreenPreview() {
+    val datasource = Datasource()
+    val zones = datasource.loadDemoZones()
     ChlorodachiTheme {
         HistoryScreen(
             uiState = HistoryUiState(
                 isLoading = false,
-                events = Datasource().loadDemoEvents().toUiModels()
+                events = datasource.loadDemoEvents().toUiModels(zones)
             ),
             onGraphsClick = {},
             onNotificationsClick = {},

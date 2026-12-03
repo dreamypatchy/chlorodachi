@@ -23,7 +23,7 @@ sealed interface NotificationUiModel {
         val event: EventUiModel
     ) : NotificationUiModel {
         override val key: String
-            get() = "event_${event.device.serialNumber}_${event.time}"
+            get() = "event_${event.id}"
         override val zoneName: String
             get() = event.zoneName
         override val title: String
