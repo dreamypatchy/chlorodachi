@@ -1,4 +1,6 @@
 import json
+import math
+from bson.errors import InvalidId
 from pymongo import AsyncMongoClient
 from pymongo.errors import DuplicateKeyError, ServerSelectionTimeoutError
 from beanie import init_beanie, PydanticObjectId
@@ -163,6 +165,62 @@ async def change_device_values(attr: str, new_value, device_serial: str):
     setattr(fi_device, attr, new_value)
     await fi_device.save()
 
+async def _update_device_control(device: Device, fields: dict[str, object]) -> Device:
+    result = await Device.get_pymongo_collection().update_one(
+        {"_id": device.id},
+        {"$set": fields},
+    )
+    if result.matched_count != 1:
+        raise DeviceNotFound
+
+    updated_device = await find_device(device.serial_number)
+    if not updated_device:
+        raise DeviceNotFound
+    return updated_device
+
+async def change_device_state(device_serial: str, is_on: bool):
+    fi_device = await find_device(device_serial)
+
+    if not fi_device:
+        raise DeviceNotFound
+
+    if fi_device.role == DeviceRole.sensor:
+        return await _update_device_control(fi_device, {"is_activated": is_on})
+    elif fi_device.role == DeviceRole.actuator:
+        actuator = fi_device.actuator or ActuatorConfig()
+        actuator.action_type = "switch"
+        actuator.is_on = is_on
+        return await _update_device_control(
+            fi_device,
+            {"actuator": actuator.model_dump()},
+        )
+    else:
+        raise CantBeDone
+
+async def change_device_level(device_serial: str, level: float):
+    fi_device = await find_device(device_serial)
+
+    if not fi_device:
+        raise DeviceNotFound
+
+    if fi_device.role != DeviceRole.actuator:
+        raise CantBeDone
+
+    level = float(level)
+    if not math.isfinite(level):
+        raise AttributeError
+
+    if fi_device.actuator is None:
+        fi_device.actuator = ActuatorConfig(action_type="level")
+    fi_device.actuator.action_type = "level"
+    fi_device.actuator.level = level
+    fi_device.actuator.is_on = level != 0
+
+    return await _update_device_control(
+        fi_device,
+        {"actuator": fi_device.actuator.model_dump()},
+    )
+
 async def link_device_zone(zone_id: str, device_serial: str):
     device = await Device.find_one({"serial_number": device_serial})
     if not device:
@@ -199,6 +257,13 @@ async def find_user(name: str):
         return found_user
     else:
         return None
+
+async def find_user_by_id(user_id: str):
+    try:
+        user_id = PydanticObjectId(user_id)
+    except (InvalidId, TypeError, ValueError):
+        return None
+    return await User.get(user_id)
 
 async def find_device(serial: str):
     found_device = await Device.find_one({"serial_number": serial})
