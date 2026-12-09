@@ -1,7 +1,9 @@
 from fastapi import APIRouter, HTTPException, status
 from app.core.security import token_decode, token_encode
 from app.core.database import find_user, create_test_user, delete_user, create_scratch_greenhouse, create_scratch_user, create_scratch_zone, create_test_device, link_device_zone, find_device
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
+from typing import Any
+import time
 from uuid import uuid4
 
 '''
@@ -17,7 +19,7 @@ JWT
 @router.post("/token", tags=["Token"])
 async def test_get_token(sub: str, type: str, info: dict[str, Any] | None = None):
     try:
-        now = datetime.now(timezone.utc)
+        now = int(time.time())
         token = token_encode(sub=sub, sid=str(uuid4()), expire_delta=timedelta(days=7), now=now, token_type=type, info=info)
         return token
     except:

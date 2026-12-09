@@ -1,8 +1,13 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File, status, Request
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status, Request
 from fastapi.responses import FileResponse
+from app.core.auth import require_access_token
 from app.core.utils import save_image, get_image_path, delete_image, move_image, create_image_links
 
-router = APIRouter(prefix="/api/v1/image", tags=["Image IO"])
+router = APIRouter(
+    prefix="/api/v1/image",
+    tags=["Image IO"],
+    dependencies=[Depends(require_access_token)],
+)
 
 @router.get("/links")
 async def get_images(request: Request):

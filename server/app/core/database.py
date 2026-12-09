@@ -1,13 +1,12 @@
 import json
 from pymongo import AsyncMongoClient
-from pymongo.errors import ConfigurationError, ExecutionTimeout, ServerSelectionTimeoutError
+from pymongo.errors import DuplicateKeyError, ServerSelectionTimeoutError
 from beanie import init_beanie, PydanticObjectId
-from datetime import datetime, timedelta
 from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import settings
 from app.schemas.models import *
-from app.core.security import verify_password, hash_password, create_session
+from app.core.security import verify_password, hash_password
 
 from app.core.exceptions import *
 
@@ -45,28 +44,17 @@ async def get_user_id(username: str):
 '''
 Creating parts of the database
 '''
-async def insert_session(uid: str, now: datetime):
-    fi_session = await find_session(sid)
-    if not fi_session:
-        try:
-            create_session(uid, sid, now, expire_delta)
-            session = Session(_id = sid, user_id = uid, created_at = now, expires_at = expire_delta)
-            await session.insert()
-        except:
-            raise SessionCreationError
-    else:
-        raise SessionAlreadyExists
-
-    raise SessionDoesntExists
-
 async def create_scratch_user(username: str, password: str):
     fi_user = await find_user(username)
     if not fi_user:
+        user = User(username=username, password=hash_password(password))
         try:
-            user = User(username = username, password = hash_password(password))
             await user.insert()
-        except:
-            raise UserCreationError
+            return user
+        except DuplicateKeyError as exc:
+            raise UserAlreadyExists from exc
+        except Exception as exc:
+            raise UserCreationError from exc
     else:
         raise UserAlreadyExists
 

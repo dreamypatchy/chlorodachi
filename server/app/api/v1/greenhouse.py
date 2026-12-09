@@ -1,4 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Request
+from fastapi import Depends
+from app.core.auth import require_access_token
 from app.core.security import token_decode, token_encode
 from app.core.database import find_user, find_device, get_unregistered, put_unregistered, find_zone, find_automations, change_zoneinfo_values, change_device_values
 from app.core.exceptions import *
@@ -15,7 +17,11 @@ class PayloadSensos(BaseModel):
     value: float
     timestamp: int | None = None
 
-router = APIRouter(prefix="/api/v1/greenhouse", tags=["Greenhouse"])
+router = APIRouter(
+    prefix="/api/v1/greenhouse",
+    tags=["Greenhouse"],
+    dependencies=[Depends(require_access_token)],
+)
 
 @router.post("/telemetry")
 async def get_telemetry(payload: PayloadSensos, request: Request):

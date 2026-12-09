@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from contextlib import asynccontextmanager
 
+from app.core.auth import require_access_token
 from app.core.config import settings
 from app.core.database import init_db, close_db
 from app.api.v1.login import router as login_router
@@ -22,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.title, debug=settings.title, lifespan=lifespan)
 
-@app.get("/")
+@app.get("/", dependencies=[Depends(require_access_token)])
 async def home():
     return {"the root": "the rootest root"}
 
