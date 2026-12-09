@@ -8,5 +8,6 @@ data class Zone(
     val w: Double,
     val h: Double,
     val devices: List<Device>,
-    val zoneInformation: ZoneInformation? = null
+    val zoneInformation: ZoneInformation? = null,
+    val lastSyncedAt: Long? = null
 )

@@ -9,3 +9,13 @@ data class Greenhouse(
     val h: Double,
     val zones: List<Zone>
 )
+
+@Serializable
+data class GreenhouseResponse(
+    val greenhouse: Greenhouse?
+)
+
+@Serializable
+data class ZonesResponse(
+    val zones: List<Zone>
+)

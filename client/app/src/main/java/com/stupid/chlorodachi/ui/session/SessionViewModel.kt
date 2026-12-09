@@ -17,7 +17,8 @@ import retrofit2.HttpException
 import java.io.IOException
 
 data class SessionUiState(
-    val refreshError: String? = null
+    val refreshError: String? = null,
+    val logoutError: String? = null
 )
 
 class SessionViewModel(
@@ -26,9 +27,10 @@ class SessionViewModel(
     private val _uiState = MutableStateFlow(SessionUiState())
     val uiState: StateFlow<SessionUiState> = _uiState.asStateFlow()
     private var pollingJob: Job? = null
+    private var logoutJob: Job? = null
 
     fun startPolling() {
-        if (pollingJob?.isActive == true || repository.greenhouse.value == null) return
+        if (pollingJob?.isActive == true || !repository.isConnected.value) return
 
         pollingJob = viewModelScope.launch {
             while (isActive) {
@@ -54,6 +56,29 @@ class SessionViewModel(
     fun stopPolling() {
         pollingJob?.cancel()
         pollingJob = null
+    }
+
+    fun logout(onLoggedOut: () -> Unit) {
+        if (logoutJob?.isActive == true) return
+        stopPolling()
+        logoutJob = viewModelScope.launch {
+            try {
+                repository.logout()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.update {
+                    it.copy(logoutError = exception.localizedMessage ?: "Logout request failed")
+                }
+                repository.resetSession()
+            } finally {
+                onLoggedOut()
+            }
+        }
+    }
+
+    fun clearLogoutError() {
+        _uiState.update { it.copy(logoutError = null) }
     }
 
     fun clearRefreshError() {

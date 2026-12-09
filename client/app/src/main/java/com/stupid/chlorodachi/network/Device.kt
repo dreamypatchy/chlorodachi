@@ -8,10 +8,10 @@ data class SensorConfig(
     val metric: String,
 
     @SerialName(value = "last_value")
-    val lastValue: Double,
+    val lastValue: Double? = null,
 
     @SerialName(value = "last_update")
-    val lastUpdate: Int
+    val lastUpdate: Int? = null
 )
 
 @Serializable
@@ -27,16 +27,17 @@ data class ActuatorConfig(
 
 @Serializable
 data class Device(
-    val id: String,
+    @SerialName(value = "_id")
+    val id: String? = null,
 
     @SerialName(value = "serial_number")
     val serialNumber: String,
 
-    val name: String,
+    val name: String? = null,
     val role: String,
 
     @SerialName(value = "device_type")
-    val deviceType: String,
+    val deviceType: String? = null,
 
     @SerialName(value = "is_activated")
     val isActivated: Boolean,

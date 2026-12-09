@@ -96,6 +96,13 @@ fun ChlorodachiApp() {
         }
     }
 
+    LaunchedEffect(sessionUiState.logoutError) {
+        sessionUiState.logoutError?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            sessionViewModel.clearLogoutError()
+        }
+    }
+
     DisposableEffect(lifecycleOwner, sessionViewModel) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -200,7 +207,17 @@ fun ChlorodachiApp() {
             composable(route = ChlorodachiScreen.Settings.name) {
                 SettingsRoute(
                     onBackClick = { navController.popBackStack() },
-                    onSearchClick = {}
+                    onSearchClick = {},
+                    onLogoutClick = {
+                        sessionViewModel.logout {
+                            navController.navigate(ChlorodachiScreen.Login.name) {
+                                popUpTo(ChlorodachiScreen.Dashboard.name) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
                 )
             }
         }
