@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stupid.chlorodachi.R
+import com.stupid.chlorodachi.model.Metric
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -90,7 +91,7 @@ internal fun DeviceUiModel.leadingIcon(): Painter = when (deviceType) {
     "illuminance" -> painterResource(R.drawable.ic_light_mode)
     "irrigation" -> painterResource(R.drawable.ic_shower)
     "lamp" -> painterResource(R.drawable.ic_lightbulb)
-    "thermostat" -> painterResource(R.drawable.ic_thermostat)
+    "thermostat", "termostat" -> painterResource(R.drawable.ic_thermostat)
     else -> painterResource(R.drawable.ic_sensors)
 }
 
@@ -99,8 +100,10 @@ private fun DeviceUiModel.supportingText(): String {
     if (enabled != null || level != null) {
         return when {
             enabled != true -> stringResource(R.string.device_enabled_false)
-            deviceType == "thermostat" && level != null ->
+            deviceType in setOf("thermostat", "termostat") && level != null ->
                 stringResource(R.string.device_actuator_with_temperature, level.toInt())
+            deviceType == "lamp" && level != null ->
+                stringResource(R.string.device_actuator_with_illuminance, level.toInt())
             level != null && level > 0.0 ->
                 stringResource(R.string.device_actuator_with_level_info, (level * 100).toInt())
             else -> stringResource(R.string.device_enabled_true)
@@ -110,11 +113,16 @@ private fun DeviceUiModel.supportingText(): String {
     if (!activated) return stringResource(R.string.device_activated_false)
 
     if (lastValue != null) {
-        val unit = when (deviceType) {
-            "temperature" -> "°C"
-            "humidity", "moisture" -> "%"
-            "illuminance" -> "lx"
-            else -> ""
+        val unit = when (metric) {
+            Metric.TEMPERATURE -> "°C"
+            Metric.HUMIDITY, Metric.MOISTURE -> "%"
+            Metric.ILLUMINANCE -> "lx"
+            null -> when (deviceType) {
+                "temperature" -> "°C"
+                "humidity", "moisture" -> "%"
+                "illuminance" -> "lx"
+                else -> ""
+            }
         }
         val value = "${lastValue.toInt()} $unit"
         return lastUpdate?.let { stringResource(R.string.device_sensor_with_last_update_info, value, formatTime(it)) } ?: value
