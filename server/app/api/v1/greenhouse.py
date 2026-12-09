@@ -32,14 +32,14 @@ router = APIRouter(
 
 @router.get("")
 async def get_greenhouse(session: Session = Depends(require_access_token)):
-    user = await find_user_by_id(session.user_id)
+    user = await find_user_by_id(session.user_id, fetch_links=True)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return {"greenhouse": user.greenhouse}
 
 @router.get("/zones")
 async def get_zones(session: Session = Depends(require_access_token)):
-    user = await find_user_by_id(session.user_id)
+    user = await find_user_by_id(session.user_id, fetch_links=True)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     zones = user.greenhouse.zones if user.greenhouse else []
@@ -79,11 +79,16 @@ async def set_zoneinfo_attr(attr: str, value, zone_id: str):
 @router.post("/device/change", status_code=status.HTTP_200_OK)
 async def set_device_values(attr: str, value, device_serial: str):
     try:
-        await change_device_values(attr=attr, new_value=value, device_serial=device_serial)
+        device = await change_device_values(
+            attr=attr,
+            new_value=value,
+            device_serial=device_serial,
+        )
     except AttributeError:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Wrong attr")
     except:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return device
 
 @router.post(
     "/device/state",

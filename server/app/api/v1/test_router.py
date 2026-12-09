@@ -49,7 +49,7 @@ async def test_db_user_create():
 @router.post("/db/get_user")
 async def test_db_get_user(username: str):
     try:
-        return await find_user(username)
+        return await find_user(username, fetch_links=True)
     except:
         raise HTTPException(status_code=400, detail="Malformed information")
 

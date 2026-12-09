@@ -144,7 +144,7 @@ async def change_zoneinfo_values(attr: str, new_value, zone_id: str):
     setattr(zone.zone_information, attr, new_value)
     await user.save()
 
-async def change_device_values(attr: str, new_value, device_serial: str):
+async def change_device_values(attr: str, new_value, device_serial: str) -> Device:
     fi_device = await find_device(device_serial)
 
     if not fi_device:
@@ -162,8 +162,7 @@ async def change_device_values(attr: str, new_value, device_serial: str):
     except ValidationError:
         raise AttributeError
 
-    setattr(fi_device, attr, new_value)
-    await fi_device.save()
+    return await _update_device_control(fi_device, {attr: new_value})
 
 async def _update_device_control(device: Device, fields: dict[str, object]) -> Device:
     result = await Device.get_pymongo_collection().update_one(
@@ -176,7 +175,50 @@ async def _update_device_control(device: Device, fields: dict[str, object]) -> D
     updated_device = await find_device(device.serial_number)
     if not updated_device:
         raise DeviceNotFound
+    await _sync_embedded_device_copies(updated_device, fields)
     return updated_device
+
+async def _sync_embedded_device_copies(
+    device: Device,
+    fields: dict[str, object],
+) -> None:
+    users = await User.find(
+        {
+            "$or": [
+                {"greenhouse.zones.devices.serial_number": device.serial_number},
+                {
+                    "greenhouse.zones.zone_information.automations."
+                    "trigger_sensor.serial_number": device.serial_number
+                },
+                {
+                    "greenhouse.zones.zone_information.automations."
+                    "actuator.serial_number": device.serial_number
+                },
+            ]
+        }
+    ).to_list()
+
+    for user in users:
+        if user.greenhouse is None:
+            continue
+
+        updated = False
+        for zone in user.greenhouse.zones:
+            snapshots = list(zone.devices)
+            for automation in zone.zone_information.automations:
+                snapshots.extend((automation.trigger_sensor, automation.actuator))
+
+            for snapshot in snapshots:
+                if (
+                    isinstance(snapshot, Device)
+                    and snapshot.serial_number == device.serial_number
+                ):
+                    for field in fields:
+                        setattr(snapshot, field, getattr(device, field))
+                    updated = True
+
+        if updated:
+            await user.save()
 
 async def change_device_state(device_serial: str, is_on: bool):
     fi_device = await find_device(device_serial)
@@ -251,19 +293,19 @@ async def find_events():
     found_events = await Event.find_all().to_list()
     return found_events
 
-async def find_user(name: str):
-    found_user = await User.find_one({"username": name})
+async def find_user(name: str, *, fetch_links: bool = False):
+    found_user = await User.find_one({"username": name}, fetch_links=fetch_links)
     if found_user:
         return found_user
     else:
         return None
 
-async def find_user_by_id(user_id: str):
+async def find_user_by_id(user_id: str, *, fetch_links: bool = False):
     try:
         user_id = PydanticObjectId(user_id)
     except (InvalidId, TypeError, ValueError):
         return None
-    return await User.get(user_id)
+    return await User.get(user_id, fetch_links=fetch_links)
 
 async def find_device(serial: str):
     found_device = await Device.find_one({"serial_number": serial})
