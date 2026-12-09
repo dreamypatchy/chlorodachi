@@ -15,8 +15,10 @@ fun Zone.toUiModel() : ZoneUiModel {
         temperature = info?.temperature,
         humidity = info?.humidity,
         illuminance = info?.illuminance,
+        lastUpdate = devices.mapNotNull { it.sensorConfig?.lastUpdate }.maxOrNull(),
         soilStatus = info?.soilStatus() ?: SoilStatus.UNKNOWN,
-        needsAttention = info?.hasReadingOutOfRange() ?: false
+        needsAttention = info?.hasReadingOutOfRange() ?: false,
+        lastSyncedAt = lastSyncedAt
     )
 }
 

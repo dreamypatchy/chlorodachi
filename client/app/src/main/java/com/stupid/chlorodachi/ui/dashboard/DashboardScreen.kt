@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -49,9 +50,13 @@ fun DashboardRoute(
 ) {
     val viewModel = repositoryViewModel(repository) { DashboardViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val zoneImages by repository.zoneImages.collectAsStateWithLifecycle()
+    val loadZoneImage = remember(repository) { repository::loadZoneImage }
 
     DashboardScreen(
         uiState = uiState,
+        zoneImages = zoneImages,
+        loadZoneImage = loadZoneImage,
         onZoneClick = onZoneClick,
         onSeeAllClick = onSeeAllClick,
         onNotificationsClick = onNotificationsClick,
@@ -62,6 +67,8 @@ fun DashboardRoute(
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null,
     onZoneClick: (ZoneUiModel) -> Unit,
     onSeeAllClick: () -> Unit,
     onNotificationsClick: () -> Unit,
@@ -96,6 +103,8 @@ fun DashboardScreen(
             } else {
                 DashboardContents(
                     zones = uiState.zones,
+                    zoneImages = zoneImages,
+                    loadZoneImage = loadZoneImage,
                     onZoneClick = onZoneClick,
                     onSeeAllClick = onSeeAllClick,
                     modifier = Modifier
@@ -110,6 +119,8 @@ fun DashboardScreen(
 @Composable
 fun DashboardContents(
     zones: List<ZoneUiModel>,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null,
     onZoneClick: (ZoneUiModel) -> Unit,
     onSeeAllClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -118,6 +129,8 @@ fun DashboardContents(
         item {
             GreenhouseMapSection(
                 zones = zones,
+                zoneImages = zoneImages,
+                loadZoneImage = loadZoneImage,
                 onSeeAllClick = onSeeAllClick,
                 onZoneClick = onZoneClick
             )
@@ -131,6 +144,8 @@ fun DashboardContents(
             ZoneCard(
                 zone = zone,
                 zoneInfoType = "measurements",
+                imageBytes = zoneImages[zone.id],
+                loadZoneImage = loadZoneImage,
                 modifier = Modifier.padding(
                     horizontal = 16.dp,
                     vertical = 8.dp
@@ -143,6 +158,8 @@ fun DashboardContents(
 @Composable
 fun GreenhouseMapSection(
     zones: List<ZoneUiModel>,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null,
     onSeeAllClick: () -> Unit,
     onZoneClick: (ZoneUiModel) -> Unit,
     modifier: Modifier = Modifier
@@ -157,6 +174,8 @@ fun GreenhouseMapSection(
         )
         ZonesGrid(
             zones = zones,
+            zoneImages = zoneImages,
+            loadZoneImage = loadZoneImage,
             onZoneClick = onZoneClick
         )
     }
@@ -180,7 +199,9 @@ fun ZonesGrid(
     onZoneClick: (ZoneUiModel) -> Unit,
     modifier: Modifier = Modifier,
     outerPadding: Dp = 16.dp,
-    gap: Dp = 8.dp
+    gap: Dp = 8.dp,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null
 ) {
     if (zones.isEmpty()) return
 
@@ -207,6 +228,8 @@ fun ZonesGrid(
 
                 ZoneTile(
                     zone = zone,
+                    imageBytes = zoneImages[zone.id],
+                    loadZoneImage = loadZoneImage,
                     onClick = { onZoneClick(zone) },
                     modifier = Modifier
                         .offset(
