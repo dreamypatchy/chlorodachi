@@ -96,6 +96,17 @@ internal fun DeviceUiModel.leadingIcon(): Painter = when (deviceType) {
 
 @Composable
 private fun DeviceUiModel.supportingText(): String {
+    if (enabled != null || level != null) {
+        return when {
+            enabled != true -> stringResource(R.string.device_enabled_false)
+            deviceType == "thermostat" && level != null ->
+                stringResource(R.string.device_actuator_with_temperature, level.toInt())
+            level != null && level > 0.0 ->
+                stringResource(R.string.device_actuator_with_level_info, (level * 100).toInt())
+            else -> stringResource(R.string.device_enabled_true)
+        }
+    }
+
     if (!activated) return stringResource(R.string.device_activated_false)
 
     if (lastValue != null) {
@@ -109,13 +120,7 @@ private fun DeviceUiModel.supportingText(): String {
         return lastUpdate?.let { stringResource(R.string.device_sensor_with_last_update_info, value, formatTime(it)) } ?: value
     }
 
-    return when {
-        enabled != true -> stringResource(R.string.device_enabled_false)
-        deviceType == "thermostat" && level != null ->
-            stringResource(R.string.device_actuator_with_temperature, level.toInt())
-        level != null && level > 0.0 -> stringResource(R.string.device_actuator_with_level_info, (level * 100).toInt())
-        else -> stringResource(R.string.device_enabled_true)
-    }
+    return stringResource(R.string.device_enabled_false)
 }
 
 private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
