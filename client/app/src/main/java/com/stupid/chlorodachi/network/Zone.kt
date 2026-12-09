@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Zone(
     val id: String,
-    val name: String,
+    val name: String?,
     val x: Double,
     val y: Double,
     val w: Double,

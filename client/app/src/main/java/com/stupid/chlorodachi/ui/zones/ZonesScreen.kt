@@ -1,5 +1,7 @@
 package com.stupid.chlorodachi.ui.zones
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -20,6 +22,8 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -30,11 +34,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,6 +64,10 @@ import com.stupid.chlorodachi.ui.zones.form.ZoneFormSheet
 import com.stupid.chlorodachi.ui.zones.form.ZoneFormUiState
 import com.stupid.chlorodachi.ui.zones.form.ZoneFormViewModel
 import com.stupid.chlorodachi.ui.zones.form.toFormState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 private fun ZoneFormViewModel.actions() = ZoneFormActions(
     onNameChange = ::onNameChange,
@@ -83,15 +93,54 @@ fun ZonesRoute(
 ) {
     val viewModel = repositoryViewModel(repository) { ZonesViewModel(repository) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val zoneImages by repository.zoneImages.collectAsStateWithLifecycle()
     val addUiState by addViewModel.uiState.collectAsStateWithLifecycle()
     val editUiState by editViewModel.uiState.collectAsStateWithLifecycle()
     val editingZoneId by editViewModel.editingZoneId.collectAsStateWithLifecycle()
 
     val addActions = remember(addViewModel) { addViewModel.actions() }
     val editActions = remember(editViewModel) { editViewModel.actions() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val loadZoneImage = remember(repository) { repository::loadZoneImage }
+    var imageZoneId by remember { mutableStateOf<String?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        val targetZoneId = imageZoneId
+        imageZoneId = null
+        if (uri != null && targetZoneId != null) {
+            scope.launch {
+                try {
+                    if (context.contentResolver.getType(uri) != "image/png") {
+                        throw IllegalArgumentException(
+                            context.getString(R.string.zone_image_png_required)
+                        )
+                    }
+                    val imageBytes = context.contentResolver.openInputStream(uri)?.use {
+                        readImageBytes(it)
+                    } ?: throw IOException(context.getString(R.string.zone_image_read_failed))
+                    repository.uploadZoneImage(targetZoneId, imageBytes)
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.zone_image_upload_success)
+                    )
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    snackbarHostState.showSnackbar(
+                        exception.localizedMessage
+                            ?: context.getString(R.string.zone_image_upload_failed)
+                    )
+                }
+            }
+        }
+    }
 
     ZonesScreen(
         uiState = uiState,
+        zoneImages = zoneImages,
+        loadZoneImage = loadZoneImage,
         addUiState = addUiState,
         addActions = addActions,
         editUiState = editUiState,
@@ -99,6 +148,11 @@ fun ZonesRoute(
         editingZoneId = editingZoneId,
         onBackClick = onBackClick,
         onSearchClick = onSearchClick,
+        onZoneImageClick = { zoneId ->
+            imageZoneId = zoneId
+            imagePicker.launch("image/png")
+        },
+        snackbarHostState = snackbarHostState,
         onAddConfirm = {},
         onZoneClick = { zoneId ->
             viewModel.formStateFor(zoneId)?.let { editViewModel.start(zoneId, it) }
@@ -123,6 +177,10 @@ fun ZonesScreen(
     onZoneClick: (String) -> Unit,
     onEditDismiss: () -> Unit,
     onEditConfirm: () -> Unit,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null,
+    onZoneImageClick: ((String) -> Unit)? = null,
+    snackbarHostState: SnackbarHostState,
 ) {
     Surface(
         modifier = Modifier.fillMaxSize()
@@ -141,6 +199,7 @@ fun ZonesScreen(
                     scrollBehavior = scrollBehavior
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 AnimatedVisibility(
                     visible = !uiState.isLoading && listState.isScrollingUp(),
@@ -171,8 +230,11 @@ fun ZonesScreen(
             } else {
                 ZonesContents(
                     zones = uiState.zones,
+                    zoneImages = zoneImages,
+                    loadZoneImage = loadZoneImage,
                     listState = listState,
                     onZoneClick = onZoneClick,
+                    onZoneImageClick = onZoneImageClick,
                     modifier = Modifier
                         .padding(innerPadding)
                         .fillMaxSize()
@@ -212,7 +274,10 @@ fun ZonesContents(
     zones: List<ZoneUiModel>,
     listState: LazyListState,
     onZoneClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    zoneImages: Map<String, ByteArray> = emptyMap(),
+    loadZoneImage: (suspend (String) -> Unit)? = null,
+    onZoneImageClick: ((String) -> Unit)? = null
 ) {
     LazyColumn(
         state = listState,
@@ -223,6 +288,9 @@ fun ZonesContents(
             ZoneCard(
                 zone = zone,
                 zoneInfoType = "coordinates",
+                imageBytes = zoneImages[zone.id],
+                loadZoneImage = loadZoneImage,
+                onImageClick = onZoneImageClick?.let { click -> { click(zone.id) } },
                 onClick = { onZoneClick(zone.id) },
                 modifier = Modifier.padding(
                     horizontal = 16.dp,
@@ -271,7 +339,23 @@ fun ZonesScreenPreview() {
             onZoneClick = {},
             onEditDismiss = {},
             onEditConfirm = {},
+            snackbarHostState = remember { SnackbarHostState() },
         )
+    }
+}
+
+private fun readImageBytes(input: java.io.InputStream): ByteArray {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8_192)
+    var totalBytes = 0
+    while (true) {
+        val bytesRead = input.read(buffer)
+        if (bytesRead < 0) return output.toByteArray()
+        totalBytes += bytesRead
+        if (totalBytes >= 5_000_000) {
+            throw IOException("Изображение должно быть меньше 5 МБ.")
+        }
+        output.write(buffer, 0, bytesRead)
     }
 }
 

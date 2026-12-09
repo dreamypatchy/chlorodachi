@@ -34,7 +34,7 @@ fun com.stupid.chlorodachi.network.Greenhouse.toDomain() = Greenhouse(
 
 private fun com.stupid.chlorodachi.network.Zone.toDomain() = Zone(
     id = id,
-    name = name,
+    name = name ?: "Зона",
     x = x,
     y = y,
     w = w,
@@ -46,7 +46,7 @@ private fun com.stupid.chlorodachi.network.Zone.toDomain() = Zone(
 private fun com.stupid.chlorodachi.network.Device.toDomain() = Device(
     serialNumber = serialNumber,
     deviceType = deviceType,
-    name = name,
+    name = name ?: deviceType ?: serialNumber,
     deviceRole = enumValueOf<DeviceRole>(role.uppercase()),
     activated = isActivated,
     activationDate = activationDate,

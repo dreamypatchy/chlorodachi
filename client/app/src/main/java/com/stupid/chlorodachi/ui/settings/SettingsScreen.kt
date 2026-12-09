@@ -109,10 +109,12 @@ private val settingsSections = listOf(
 fun SettingsRoute(
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onLogoutClick: () -> Unit,
 ) {
     SettingsScreen(
         onBackClick = onBackClick,
         onSearchClick = onSearchClick,
+        onLogoutClick = onLogoutClick,
     )
 }
 
@@ -120,6 +122,7 @@ fun SettingsRoute(
 fun SettingsScreen(
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onLogoutClick: () -> Unit = {},
 ) {
     Surface(modifier = Modifier.fillMaxSize()) {
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -136,6 +139,7 @@ fun SettingsScreen(
             }
         ) { innerPadding ->
             SettingsContents(
+                onLogoutClick = onLogoutClick,
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize()
@@ -146,6 +150,7 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsContents(
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expandedSections by rememberSaveable { mutableStateOf(emptySet<String>()) }
@@ -194,7 +199,23 @@ private fun SettingsContents(
                             }
                         }
                     }
+
                 }
+            }
+        }
+
+        item(key = "logout") {
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    text = stringResource(R.string.settings_logout),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onLogoutClick)
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                )
             }
         }
     }

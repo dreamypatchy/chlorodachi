@@ -1,8 +1,12 @@
 package com.stupid.chlorodachi.ui.deviceControl
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -10,10 +14,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -25,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +63,9 @@ fun DeviceControlRoute(
         onBackClick = onBackClick,
         onSearchClick = onSearchClick,
         onDeviceClick = onDeviceClick,
+        onDeviceStateChange = viewModel::setDeviceState,
+        onDeviceLevelChange = viewModel::setDeviceLevel,
+        onClearControlError = viewModel::clearControlError
     )
 }
 
@@ -62,14 +75,20 @@ fun DeviceControlScreen(
     uiState: DeviceControlUiState,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onDeviceClick: (String) -> Unit
+    onDeviceClick: (String) -> Unit,
+    onDeviceStateChange: (String, Boolean) -> Unit = { _, _ -> },
+    onDeviceLevelChange: (String, Double) -> Unit = { _, _ -> },
+    onClearControlError: () -> Unit = {}
 ) {
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
         val listState = rememberLazyListState()
-        var selectedDevice by remember { mutableStateOf<DeviceUiModel?>(null) }
+        var selectedDeviceSerial by remember { mutableStateOf<String?>(null) }
+        val selectedDevice = uiState.devices.firstOrNull {
+            it.serialNumber == selectedDeviceSerial
+        }
 
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -96,7 +115,7 @@ fun DeviceControlScreen(
                     devices = uiState.devices,
                     listState = listState,
                     onDeviceClick = { device ->
-                        selectedDevice = device
+                        selectedDeviceSerial = device.serialNumber
                         onDeviceClick(device.serialNumber)
                     },
                     modifier = Modifier
@@ -108,8 +127,91 @@ fun DeviceControlScreen(
 
         if (selectedDevice != null) {
             ModalBottomSheet(
-                onDismissRequest = { selectedDevice = null }
-            ) {}
+                onDismissRequest = {
+                    selectedDeviceSerial = null
+                    onClearControlError()
+                }
+            ) {
+                DeviceControlSheet(
+                    device = selectedDevice,
+                    isUpdating = uiState.isUpdatingDevice,
+                    error = uiState.controlError,
+                    onStateChange = { onDeviceStateChange(selectedDevice.serialNumber, it) },
+                    onLevelChange = { onDeviceLevelChange(selectedDevice.serialNumber, it) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeviceControlSheet(
+    device: DeviceUiModel,
+    isUpdating: Boolean,
+    error: String?,
+    onStateChange: (Boolean) -> Unit,
+    onLevelChange: (Double) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(device.name, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+        Text(
+            device.zoneName ?: stringResource(R.string.no_data_long),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            device.serialNumber,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall
+        )
+
+        if (device.actionType == com.stupid.chlorodachi.model.ActionType.LEVEL) {
+            var levelText by remember(device.serialNumber, device.level) {
+                mutableStateOf(device.level?.toString().orEmpty())
+            }
+            val level = levelText.replace(',', '.').toDoubleOrNull()
+            OutlinedTextField(
+                value = levelText,
+                onValueChange = { levelText = it },
+                label = { Text(stringResource(R.string.device_control_sheet_level)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                enabled = !isUpdating,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = { level?.let(onLevelChange) },
+                enabled = level != null && !isUpdating,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.device_control_sheet_apply))
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    stringResource(R.string.device_control_sheet_power),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge
+                )
+                Switch(
+                    checked = device.enabled ?: device.activated,
+                    onCheckedChange = onStateChange,
+                    enabled = !isUpdating
+                )
+            }
+        }
+
+        if (error != null) {
+            Text(
+                text = error.ifBlank { stringResource(R.string.device_control_sheet_error) },
+                color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall
+            )
         }
     }
 }
@@ -155,6 +257,8 @@ fun DeviceControlScreenPreview() {
             onBackClick = {},
             onSearchClick = {},
             onDeviceClick = {},
+            onDeviceStateChange = { _, _ -> },
+            onDeviceLevelChange = { _, _ -> }
         )
     }
 }

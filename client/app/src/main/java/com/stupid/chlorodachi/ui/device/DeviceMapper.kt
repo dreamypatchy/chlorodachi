@@ -14,6 +14,7 @@ fun Device.toUiModel(zoneName: String?): DeviceUiModel {
         lastUpdate = sensorConfig?.lastUpdate,
         enabled = actuatorConfig?.enabled,
         level = actuatorConfig?.level,
+        actionType = actuatorConfig?.actionType,
         zoneName = zoneName
     )
 }

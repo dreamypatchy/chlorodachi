@@ -195,6 +195,7 @@ fun LoginRoute(
         onUsernameChange = viewModel::onUsernameChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConnectClick = onConnectClick,
+        onRegistrationModeChange = viewModel::onRegistrationModeChange,
         modifier = modifier
     )
 }
@@ -205,6 +206,7 @@ fun LoginScreen(
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConnectClick: () -> Unit,
+    onRegistrationModeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -267,8 +269,24 @@ fun LoginScreen(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text(stringResource(R.string.login_screen_connect))
+                    Text(
+                        stringResource(
+                            if (uiState.isRegistration) R.string.login_screen_register
+                            else R.string.login_screen_connect
+                        )
+                    )
                 }
+            }
+            TextButton(
+                onClick = { onRegistrationModeChange(!uiState.isRegistration) },
+                enabled = !uiState.isConnecting
+            ) {
+                Text(
+                    stringResource(
+                        if (uiState.isRegistration) R.string.login_screen_switch_to_login
+                        else R.string.login_screen_switch_to_registration
+                    )
+                )
             }
         }
     }
@@ -284,6 +302,7 @@ fun LoginScreenPreview() {
             onUsernameChange = {},
             onPasswordChange = {},
             onConnectClick = {},
+            onRegistrationModeChange = {},
             modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center)
         )
     }
