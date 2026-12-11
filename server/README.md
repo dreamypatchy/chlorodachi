@@ -43,7 +43,7 @@ pip install -r requirements.txt
 ```
 Start the development server:
 ```bash
-fastapi dev app/main.py
+fastapi dev app/main.py --host 0.0.0.0
 ```
 ---
 \
